@@ -79,6 +79,43 @@
       identity:'اطلاعات هویتی و ورزشی پایه از منبع داده فوتبال دریافت شده است. افتخارات و اسطوره‌ها تا زمان بررسی منابع معتبر نمایش داده نمی‌شوند.'
     };
   }
+  async function applyPublishedOverrides() {
+    const sb=window.LEGENDS_SUPABASE_CLIENT;
+    if(!sb || typeof CLUB_HONOURS==='undefined') return 0;
+    const {data,error}=await sb.from('club_dossier_overrides')
+      .select('club_key,payload,sources')
+      .eq('status','published')
+      .limit(200);
+    if(error){console.warn('[LEGENDS] published dossier overrides unavailable',error.message);return 0;}
+    let applied=0;
+    for(const row of (data||[])){
+      const match=String(row.club_key||'').match(/^football-data:(\\d+)$/);
+      if(!match) continue;
+      const providerId=Number(match[1]);
+      const club=CLUBS.find(item=>crestId(item)===providerId);
+      if(!club) continue;
+      const payload=row.payload||{};
+      for(const field of ['fa','en','description','stadium']) {
+        if(typeof payload[field]==='string' && payload[field].trim()) club[field]=payload[field].trim().slice(0,1200);
+      }
+      if(Number.isInteger(Number(payload.year)) && Number(payload.year)>1800 && Number(payload.year)<=new Date().getFullYear()) club.year=Number(payload.year);
+      const honours=CLUB_HONOURS[club.id]||{league:0,cup:0,leagueCup:0,ucl:0,europe:0,era:'دوران‌های ماندگار در انتظار ممیزی',legends:'اطلاعات در انتظار ممیزی',identity:'اطلاعات هویتی در انتظار بررسی منبع‌به‌منبع'};
+      if(typeof payload.identity==='string') honours.identity=payload.identity.slice(0,1800);
+      if(typeof payload.era==='string') honours.era=payload.era.slice(0,300);
+      if(Array.isArray(payload.legends)) honours.legends=payload.legends.filter(x=>typeof x==='string').slice(0,30).join('، ');
+      else if(typeof payload.legends==='string') honours.legends=payload.legends.slice(0,1200);
+      if(payload.honours && typeof payload.honours==='object' && !Array.isArray(payload.honours)){
+        for(const field of ['league','cup','leagueCup','ucl','europe']){
+          if(payload.honours[field]!==undefined && Number.isFinite(Number(payload.honours[field])) && Number(payload.honours[field])>=0)
+            honours[field]=Math.min(500,Math.floor(Number(payload.honours[field])));
+        }
+      }
+      CLUB_HONOURS[club.id]=honours;
+      club.adminSources=Array.isArray(row.sources)?row.sources:[];
+      applied++;
+    }
+    return applied;
+  }
   async function hydrate() {
     if (!window.LEGENDS_API_FETCH || !Array.isArray(window.LEGENDS_CLUBS)) return;
     const results = await Promise.allSettled(leagues.map(getLeague));
@@ -169,9 +206,10 @@
       else if (selectId==='compareB' && sorted[1]) select.value=String(sorted[1].id);
       select.dispatchEvent(new Event('change',{bubbles:true}));
     }
+    const overridesApplied=await applyPublishedOverrides();
     window.LEGENDS_LEAGUE_COVERAGE={
       competitions:leagues.length, successful:leagues.length-failed, failed,
-      providerTeams:received, uniqueClubs:CLUBS.length, added, updated,
+      providerTeams:received, uniqueClubs:CLUBS.length, added, updated, overridesApplied,
       checkedAt:new Date().toISOString()
     };
     const status=document.getElementById('leagueCoverageStatus');
