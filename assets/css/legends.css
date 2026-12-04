@@ -767,3 +767,17 @@ img{ image-rendering:auto }
   #trophy-vault .record-podium{grid-template-columns:1fr}
   #trophy-vault .trophy-club-grid{grid-template-columns:1fr}
 }
+
+
+/* Data transparency section — replaces an inert archive search widget */
+.data-audit-section{padding-block:34px 52px}
+.data-audit-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.data-audit-card{position:relative;min-width:0;padding:20px;border:1px solid rgba(151,190,211,.15);border-radius:17px;background:linear-gradient(145deg,rgba(17,36,55,.88),rgba(7,17,29,.94));box-shadow:inset 0 1px rgba(255,255,255,.035)}
+.data-audit-icon{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:rgba(112,228,215,.12);color:#bafff4;font:800 12px/1 'Barlow Condensed',sans-serif;letter-spacing:.08em}
+.data-audit-card h3{margin:13px 0 7px;color:#eaf5fb;font-size:17px}
+.data-audit-card p{margin:0;color:#9eb2c4;font-size:13px;line-height:2}
+.data-source-links{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:14px;padding:14px 16px;border:1px solid rgba(112,228,215,.14);border-radius:14px;background:rgba(112,228,215,.035)}
+.data-source-links span{width:100%;color:#9eb2c4;font-size:12px}
+.data-source-links a{padding:7px 10px;border:1px solid rgba(151,190,211,.15);border-radius:9px;color:#bafff4;font-size:12px;text-decoration:none}
+.data-source-links a:hover{border-color:rgba(112,228,215,.45);background:rgba(112,228,215,.07)}
+@media(max-width:760px){.data-audit-grid{grid-template-columns:1fr}.data-audit-card{padding:16px}}
