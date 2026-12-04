@@ -8,7 +8,7 @@ window.LEGENDS_DOSSIER_OVERRIDES_BY_NAME={
 /* Keep dossier IDs aligned with the verified current-season registry.
    New clubs get an explicit pending-audit dossier; no honours are invented. */
 (()=>{
- const clubs=window.LEGENDS_CLUBS_DATA||[],old=window.LEGENDS_DOSSIER_DATA||[],byId=new Map(old.map(x=>[Number(x.id),x])),byName=window.LEGENDS_DOSSIER_OVERRIDES_BY_NAME||{},normName=s=>String(s||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const clubs=window.LEGENDS_CLUBS_DATA||[],old=window.LEGENDS_DOSSIER_DATA||[],byId=new Map(old.map(x=>[Number(x.id),x])),normName=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,''),byName=Object.fromEntries(Object.entries(window.LEGENDS_DOSSIER_OVERRIDES_BY_NAME||{}).map(([k,v])=>[normName(k),v]));
  window.LEGENDS_DOSSIER_DATA=clubs.map(c=>{
   const prior=byId.get(Number(c.id))||byName[normName(c.en)];
   if(prior)return {...prior,id:c.id,name:c.en,nameFa:c.fa,country:c.country,league:c.league,founded:c.year||prior.founded,stadium:c.stadium||prior.stadium,shortCode:c.short||prior.shortCode,apiId:c.apiId||null,stadiumCapacity:c.stadiumCapacity??prior.stadiumCapacity??null,stadiumCapacitySource:c.stadiumCapacitySource||prior.stadiumCapacitySource||null};
