@@ -781,3 +781,33 @@ img{ image-rendering:auto }
 .data-source-links a{padding:7px 10px;border:1px solid rgba(151,190,211,.15);border-radius:9px;color:#bafff4;font-size:12px;text-decoration:none}
 .data-source-links a:hover{border-color:rgba(112,228,215,.45);background:rgba(112,228,215,.07)}
 @media(max-width:760px){.data-audit-grid{grid-template-columns:1fr}.data-audit-card{padding:16px}}
+
+
+/* Club dossier match form and trophy season detail */
+.club-form-panel{margin-top:14px}
+.club-form-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.club-form-heading{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
+.club-form-heading h4{margin:0;font-size:15px}
+.club-form-heading small,.club-form-note{color:var(--muted,#94a3b8);font-size:11px}
+.club-form-list{display:grid;gap:8px}
+.club-form-match{display:grid;grid-template-columns:1fr;gap:6px;padding:11px 12px;border:1px solid rgba(148,163,184,.16);border-right:3px solid #64748b;border-radius:13px;background:rgba(15,23,42,.45)}
+.club-form-match.win{border-right-color:#22c55e}
+.club-form-match.draw{border-right-color:#f59e0b}
+.club-form-match.loss{border-right-color:#ef4444}
+.club-form-match time{font-size:10px;color:var(--muted,#94a3b8)}
+.club-form-teams{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;font-size:12px}
+.club-form-teams span:last-child{text-align:left}
+.club-form-teams b{font-size:14px;white-space:nowrap}
+.club-form-meta{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.club-form-meta small{font-size:10px;color:var(--muted,#94a3b8)}
+.club-form-result{font-size:10px}
+.club-form-match.win .club-form-result{color:#4ade80}
+.club-form-match.draw .club-form-result{color:#fbbf24}
+.club-form-match.loss .club-form-result{color:#f87171}
+.club-form-empty{padding:12px;border:1px dashed rgba(148,163,184,.25);border-radius:12px;color:var(--muted,#94a3b8);font-size:12px}
+.club-form-note{margin-top:10px;line-height:1.8}
+.honour-years{margin-top:9px;padding-top:8px;border-top:1px solid rgba(148,163,184,.16);display:grid;gap:5px;font-size:10px;line-height:1.8}
+.honour-years b{color:var(--gold,#e5c46b);font-size:10px}
+.honour-years span{color:var(--text,#e2e8f0)}
+.honour-years.pending{color:var(--muted,#94a3b8)}
+@media(max-width:700px){.club-form-columns{grid-template-columns:1fr}.club-form-heading{align-items:flex-start;flex-direction:column}.club-form-teams{font-size:11px}}
