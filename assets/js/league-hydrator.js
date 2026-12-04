@@ -37,8 +37,9 @@
    const description=old?.description||fa+' باشگاهی از '+COUNTRIES[code]+' است که در فصل ۲۰۲۶–۲۷ در '+LEAGUES[code]+' حضور دارد. ورزشگاه خانگی: '+(venue||'در انتظار تأیید')+'.';const stadiumCapacity=CAPACITY[alias]??CAPACITY[name]??null;
    next.push({...old,id,en:name,fa,country:COUNTRIES[code],league:LEAGUES[code],short:t.tla||old?.short||'FC',crest,fallback:old?.fallback||svg(t.tla||'FC'),c1:old?.c1||'#76cfe0',c2:old?.c2||'#f1f5f9',year:founded,stadium:venue,stadiumCapacity,stadiumCapacitySource:CAPACITY_SOURCE[code],apiId:Number(t.id),providerId:Number(t.id),dataStatus:old?'dossier-available':'provider-only',description});
   }
-  const total=Object.values(raw).reduce((n,x)=>n+x.length,0);
+  const total=Object.values(raw).reduce((n,x)=>n+x.length,0),missingGroundData=next.filter(c=>!c.stadium||!Number(c.stadiumCapacity)||!Number(c.apiId)),providerIds=new Set(next.map(c=>c.apiId));
   if(total!==96||Object.entries(EXPECTED).some(([k,n])=>(raw[k]||[]).length!==n))throw new Error('incomplete roster; not publishing partial league data');
+  if(missingGroundData.length||providerIds.size!==96)throw new Error('incomplete stadium, capacity or provider ID mapping; not publishing partial archive: '+missingGroundData.map(c=>c.en).join(', '));
   next.sort((a,b)=>a.league.localeCompare(b.league)||a.en.localeCompare(b.en));
   base.splice(0,base.length,...next);window.LEGENDS_CLUBS_DATA=base;
   window.LEGENDS_LEAGUE_HYDRATION_STATUS={complete:true,total:next.length,season:'2026/27',updatedAt:new Date().toISOString()};
