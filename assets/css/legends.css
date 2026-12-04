@@ -811,3 +811,6 @@ img{ image-rendering:auto }
 .honour-years span{color:var(--text,#e2e8f0)}
 .honour-years.pending{color:var(--muted,#94a3b8)}
 @media(max-width:700px){.club-form-columns{grid-template-columns:1fr}.club-form-heading{align-items:flex-start;flex-direction:column}.club-form-teams{font-size:11px}}
+
+/* Simplified navigation: retain only the requested football core. */
+#dailySpotlight,#favorite-match-center,#golden-eras,#compare,#data-lab,#about,#game-mode,#season-2026-center{display:none!important}
