@@ -595,3 +595,20 @@ img{ image-rendering:auto }
 .dossier-source strong{display:block;color:var(--text);overflow-wrap:anywhere}
 .dossier-source p{margin:6px 0;color:var(--muted);font-size:13px}
 .dossier-source a{display:inline-block;margin-top:6px;color:var(--gold);font-size:13px}
+
+/* 2026 matchday identity: clean navy, teal and restrained accent contrast */
+:root{--gold:#70e4d7;--gold2:#c6fff5;--blue:#8ab9ff;--green:#55d9a5;--red:#ff7184;--radius:18px}
+.brandmark{background:linear-gradient(145deg,#bffff5,#3ab7b2)!important;box-shadow:0 8px 28px #42c8c430!important}
+.btn.primary{background:linear-gradient(135deg,#bafff4,#62d9d0)!important;color:#07141d!important;border-color:#cafff7!important;box-shadow:0 9px 26px #42c8c422}
+.btn.primary:hover{filter:brightness(1.05);box-shadow:0 12px 30px #42c8c433}
+.topbar{background:rgba(5,13,22,.88)}
+.section-head{align-items:flex-end}
+.live-status{border-color:rgba(112,228,215,.3)}
+.live-match,.club-card,.trophy-card,.feature-card{border-color:rgba(151,190,211,.13)}
+.club-card:hover,.feature-card:hover,.trophy-card:hover{border-color:rgba(112,228,215,.5);box-shadow:0 18px 45px rgba(0,0,0,.24),0 0 0 1px rgba(112,228,215,.08)}
+.hero-copy{max-width:640px}
+.hero-cta{gap:10px}
+.hero-meta strong{color:var(--gold2)}
+.ticker{border-block-color:rgba(112,228,215,.18)}
+.ticker b,.live-dot{color:var(--gold)}
+@media(max-width:700px){.hero-meta{gap:18px}.hero-cta .btn{min-height:44px}}
