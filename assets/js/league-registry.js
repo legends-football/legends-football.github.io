@@ -111,7 +111,7 @@
         seenDossiers.add(id); return true;
       });
     }
-    const nextId = () => Math.max(0,...CLUBS.map(c=>Number(c.id)||0))+1;
+    const nextId = () => Math.max(0,...CLUBS.map(c=>Number(c.id)||0),...(typeof CLUB_HONOURS!=='undefined'?Object.keys(CLUB_HONOURS).map(Number):[]))+1;
     for (let i=0;i<leagues.length;i++) {
       const result=results[i], league=leagues[i];
       if (result.status!=='fulfilled') continue;
