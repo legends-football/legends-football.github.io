@@ -83,11 +83,39 @@
     if (!window.LEGENDS_API_FETCH || !Array.isArray(window.LEGENDS_CLUBS)) return;
     const results = await Promise.allSettled(leagues.map(getLeague));
     let added=0, updated=0, failed=0, received=0;
+    const currentByLeague = new Map();
+    for (let i=0;i<leagues.length;i++) {
+      if (results[i].status==='fulfilled') {
+        const ids = new Set(results[i].value.map(team=>Number(team.id)).filter(Boolean));
+        currentByLeague.set(leagues[i].name, ids);
+        received += ids.size;
+      } else failed++;
+    }
+    // When a league feed is available, remove stale clubs and duplicate provider IDs from that league.
+    const seenProviderIds = new Set();
+    const currentClubs = CLUBS.filter(club => {
+      const league = leagues.find(item=>item.name===club.league);
+      if (!league || !currentByLeague.has(league.name)) return true;
+      const providerId = crestId(club);
+      if (!providerId || !currentByLeague.get(league.name).has(providerId) || seenProviderIds.has(providerId)) return false;
+      seenProviderIds.add(providerId);
+      return true;
+    });
+    CLUBS.splice(0, CLUBS.length, ...currentClubs);
+    const survivingIds = new Set(CLUBS.map(club=>Number(club.id)));
+    if (Array.isArray(window.LEGENDS_DOSSIER_DATA)) {
+      const seenDossiers = new Set();
+      window.LEGENDS_DOSSIER_DATA = window.LEGENDS_DOSSIER_DATA.filter(item => {
+        const id=Number(item.id);
+        if (!survivingIds.has(id) || seenDossiers.has(id)) return false;
+        seenDossiers.add(id); return true;
+      });
+    }
     const nextId = () => Math.max(0,...CLUBS.map(c=>Number(c.id)||0))+1;
     for (let i=0;i<leagues.length;i++) {
       const result=results[i], league=leagues[i];
-      if (result.status!=='fulfilled') { failed++; continue; }
-      const teams=result.value; received+=teams.length;
+      if (result.status!=='fulfilled') continue;
+      const teams=result.value;
       for (const team of teams) {
         const providerId=Number(team.id);
         if (!providerId) continue;
@@ -128,18 +156,19 @@
               searchAliases:[team.name,name,team.tla,club.country,league.name].filter(Boolean)
             });
           }
-          for (const selectId of ['dossierSelect','compareA','compareB']) {
-            const select=document.getElementById(selectId);
-            if (select && ![...select.options].some(o=>Number(o.value)===id)) {
-              const option=document.createElement('option');
-              option.value=String(id); option.textContent=fa+' — '+name;
-              select.appendChild(option);
-            }
-          }
         }
       }
     }
-    const total=leagues.reduce((n,l,i)=>n+(results[i].status==='fulfilled'?results[i].value.length:0),0);
+    for (const selectId of ['dossierSelect','compareA','compareB']) {
+      const select=document.getElementById(selectId);
+      if (!select) continue;
+      const previous=select.value;
+      const sorted=CLUBS.slice().sort((a,b)=>String(a.fa||a.en).localeCompare(String(b.fa||b.en),'fa'));
+      select.innerHTML=sorted.map(club=>'<option value="'+club.id+'">'+String(club.fa||club.en)+' — '+String(club.en)+'</option>').join('');
+      if (CLUBS.some(club=>String(club.id)===previous)) select.value=previous;
+      else if (selectId==='compareB' && sorted[1]) select.value=String(sorted[1].id);
+      select.dispatchEvent(new Event('change',{bubbles:true}));
+    }
     window.LEGENDS_LEAGUE_COVERAGE={
       competitions:leagues.length, successful:leagues.length-failed, failed,
       providerTeams:received, uniqueClubs:CLUBS.length, added, updated,
