@@ -60,6 +60,7 @@ async function saveOverride(){
  catch(e){editorStatus('JSON محتوا معتبر نیست: '+e.message,'error');return}
  try{sources=JSON.parse($('adminSources').value);if(!Array.isArray(sources))throw new Error('منابع باید یک آرایه JSON باشند.')}
  catch(e){editorStatus('JSON منابع معتبر نیست: '+e.message,'error');return}
+ if(status==='published'&&!sources.some(source=>/^https?:\/\//i.test(String(source?.url||'')))){editorStatus('برای انتشار، حداقل یک منبع معتبر با URL http یا https ثبت کن.','error');return}
  const row={club_key,club_name,league_code,payload,sources,status,updated_by:user.id,updated_at:new Date().toISOString()};
  const button=$('adminSave');button.disabled=true;
  const {error}=await sb.from('club_dossier_overrides').upsert(row,{onConflict:'club_key'});
