@@ -18,7 +18,7 @@ for (const page of pages) {
 }
 function readAssignment(path, variable) {
   const source = readFileSync(resolve(root, path), 'utf8');
-  const match = source.match(new RegExp('window\\.' + variable + '\\s*=\\s*([\\s\\S]*);\\s*$'));
+  const match = source.match(new RegExp('window\\.' + variable + '\\s*=\\s*(\\[[\\s\\S]*?\\]);'));
   if (!match) throw new Error('Cannot read data assignment: ' + path);
   return JSON.parse(match[1]);
 }
