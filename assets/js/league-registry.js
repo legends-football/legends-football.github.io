@@ -212,6 +212,13 @@
       providerTeams:received, uniqueClubs:CLUBS.length, added, updated, overridesApplied,
       checkedAt:new Date().toISOString()
     };
+    const countText=String(CLUBS.length);
+    const heroCount=document.getElementById('clubCount');
+    if(heroCount) heroCount.textContent=countText;
+    const statCount=document.getElementById('statClubs');
+    if(statCount) statCount.textContent=countText;
+    const artCount=document.querySelector('.art-label.one strong');
+    if(artCount) artCount.textContent=countText;
     const status=document.getElementById('leagueCoverageStatus');
     if(status) status.textContent=failed
       ? 'همگام‌سازی ناقص: '+(leagues.length-failed)+'/5 لیگ؛ '+CLUBS.length+' باشگاه در دسترس'
