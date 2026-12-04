@@ -170,7 +170,7 @@
 <div class="feature-grid"><article class="feature-card feature-main" id="featureMain"><div class="feature-top"><div><div class="eyebrow">THE BLUE SIDE OF MANCHESTER</div><h3 class="feature-title">Manchester City</h3><p class="feature-desc">از ریشه‌های محلی تا عصر مدرن؛ پرونده باشگاهی برای مرور تاریخ، ورزشگاه و میراث رقابتی.</p></div><img class="feature-badge" src="https://crests.football-data.org/65.png" alt="Manchester City crest" onerror="this.src=clubByEn('Manchester City').fallback"></div><div class="feature-bottom"><span class="club-country">ENGLAND · PREMIER LEAGUE</span><button class="btn small" onclick="openClubByEn('Manchester City')">باز کردن پرونده ↗</button></div></article>
 <article class="feature-card feature-side"><div class="mini-feature"><img src="https://crests.football-data.org/86.png" alt="Real Madrid crest" onerror="this.src=clubByEn('Real Madrid').fallback"><div><div class="section-kicker">ROYAL WHITE</div><h3>Real Madrid</h3><p>میراث اروپایی و شب‌های بزرگ</p></div></div><div style="height:1px;background:var(--line);margin:18px 0"></div><div class="mini-feature"><img src="https://crests.football-data.org/81.png" alt="Barcelona crest" onerror="this.src=clubByEn('Barcelona').fallback"><div><div class="section-kicker">MORE THAN A CLUB</div><h3>FC Barcelona</h3><p>هویت، آکادمی و فوتبال مالکانه</p></div></div><button class="btn small" style="margin-top:18px;align-self:flex-start" onclick="openClubByEn('Real Madrid')">کشف پرونده‌ها ↗</button></article></div></div></section>
 
-<section class="section" id="clubs"><div class="container"><div class="section-head"><div><div class="section-kicker">CLUB ENCYCLOPEDIA</div><h2>دانشنامه باشگاه‌های اروپا</h2><p class="section-sub">از غول‌های لیگ‌های بزرگ تا باشگاه‌های ریشه‌دار قاره؛ جست‌وجو کن، فیلتر بزن، علاقه‌مندی‌ها را ذخیره کن و پرونده هر باشگاه را باز کن.</p></div><span class="textlink" id="resultsCount">همه باشگاه‌ها</span></div>
+<section class="section" id="clubs"><div class="container"><div class="section-head"><div><div class="section-kicker">CLUB ENCYCLOPEDIA</div><h2>دانشنامه باشگاه‌های اروپا</h2><p class="section-sub">فقط پنج لیگ برتر انگلیس، اسپانیا، ایتالیا، آلمان و فرانسه؛ فهرست تیم‌ها به‌صورت خودکار همگام می‌شود.</p></div><div><span class="textlink" id="resultsCount">همه باشگاه‌ها</span><p class="section-sub" id="leagueCoverageStatus" aria-live="polite">در حال بررسی پوشش پنج لیگ…</p></div></div>
 <div class="club-controls"><div class="field"><input id="clubSearch" type="search" placeholder="جست‌وجو با نام فارسی، انگلیسی یا کشور..." autocomplete="off" aria-label="جستجوی باشگاه"></div><div class="field"><select id="leagueFilter" aria-label="فیلتر لیگ"><option value="">همه لیگ‌ها</option></select></div><div class="field"><select id="countryFilter" aria-label="فیلتر کشور"><option value="">همه کشورها</option></select></div><button class="btn" id="resetFilters">↺ پاک کردن فیلترها</button></div>
 <div class="club-grid" id="clubGrid" aria-live="polite"></div><div class="loadmore"><button class="btn" id="loadMore">نمایش باشگاه‌های بیشتر ↓</button></div>
 </div></section>
@@ -307,6 +307,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="assets/js/live-runtime.js?v=1"></script>
+<script src="assets/js/league-registry.js?v=1"></script>
 
 
 
