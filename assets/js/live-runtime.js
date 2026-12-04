@@ -357,7 +357,7 @@
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fa=v=>String(v??'—').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
  const cache=new Map();
- const crestId=c=>{const m=String(c?.crest||'').match(/\/(\d+)\.png(?:\?.*)?$/);return m?Number(m[1]):0};
+ const crestId=c=>Number(c?.apiId||String(c?.crest||'').match(/\/(\d+)\.png(?:\?.*)?$/)?.[1]||0);
  const date=v=>{const d=new Date(v);return Number.isNaN(d.getTime())?'زمان نامشخص':new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',month:'short',day:'numeric'}).format(d)};
  const score=m=>m?.score?.fullTime||m?.score?.regularTime||null;
  const outcome=(m,id)=>{const s=score(m);if(!s||s.home==null||s.away==null)return '?';const own=Number(m.homeTeam?.id)===id?Number(s.home):Number(s.away),opp=Number(m.homeTeam?.id)===id?Number(s.away):Number(s.home);return own>opp?'W':own<opp?'L':'D'};
