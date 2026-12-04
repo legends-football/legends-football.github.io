@@ -48,7 +48,7 @@ const CLUB_HONOURS = {"1":{"league":10,"cup":8,"leagueCup":9,"ucl":1,"europe":1,
 const CLUB_FORM_CACHE=new Map();
 function renderClubMatchRows(items,clubId,upcoming=false){
  if(!Array.isArray(items)||!items.length)return '<p class="club-form-empty">'+(upcoming?'بازی آینده‌ای در محدوده پوشش منبع ثبت نشده است.':'نتیجهٔ ثبت‌شده‌ای در محدوده پوشش منبع پیدا نشد.')+'</p>';
- const faNum=v=>String(v??'—').replace(/\\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
+ const faNum=v=>String(v??'—').replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
  return items.map(m=>{
   const home=m.homeTeam||{},away=m.awayTeam||{},score=m.score||{},ft=score.fullTime||score.regularTime||{};
   const homeScore=ft.home,awayScore=ft.away;
@@ -65,7 +65,7 @@ function renderClubMatchRows(items,clubId,upcoming=false){
 }
 async function loadClubForm(c){
  const host=document.getElementById('clubFormPanel');if(!host)return;host.dataset.clubId=String(c.id);
- const providerId=Number(c.apiId||String(c.crest||'').match(/\\/(\\d+)\\.png(?:\\?.*)?$/)?.[1]||0);
+ const providerId=Number(c.apiId||String(c.crest||'').match(/\/(\d+)\.png(?:\?.*)?$/)?.[1]||0);
  if(!providerId){host.innerHTML='<p class="club-form-empty">شناسهٔ تیم در سرویس نتایج موجود نیست؛ آمار این پرونده از روی نام حدس زده نمی‌شود.</p>';return;}
  const cached=CLUB_FORM_CACHE.get(providerId);
  if(cached&&Date.now()-cached.at<5*60*1000){if(host.dataset.clubId===String(c.id))paintClubForm(host,cached.data,providerId);return;}
