@@ -819,3 +819,40 @@ img{ image-rendering:auto }
 .stadium-feature-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center}.stadium-feature-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--line,#26384b);background:#0b1725}.stadium-feature-grid h3{margin:0 0 8px}.stadium-feature-grid p{color:var(--muted,#9aaabd);line-height:1.9;margin:6px 0}.stadium-capacity{font-weight:700;color:var(--text,#edf5ff)!important}@media(max-width:620px){.stadium-feature-grid{grid-template-columns:1fr}}
 
 .honour-note{margin-top:16px;padding:12px 14px;border:1px solid rgba(241,190,92,.35);border-radius:12px;color:var(--muted,#a9b8c8);line-height:1.9}.honour-note b,.honour-sources b{display:block;color:var(--text,#edf5ff);margin-bottom:7px}.honour-sources{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.honour-sources b{width:100%}.honour-sources a{font-size:12px;color:var(--accent,#79d9e8);text-decoration:none;border:1px solid var(--line,#304256);border-radius:999px;padding:6px 10px}.honour-sources a:hover{text-decoration:underline}
+
+
+/* Mobile-first compact league table: keep points visible without horizontal scrolling. */
+@media(max-width:600px){
+  #lf-standings .lf-table-wrap{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:contain}
+  #lf-standings .lf-standings-table{width:100%;min-width:0;max-width:100%;table-layout:fixed;border-collapse:collapse;font-size:10px}
+  #lf-standings .lf-standings-table th,
+  #lf-standings .lf-standings-table td{padding:8px 2px;white-space:normal;overflow:hidden;text-overflow:clip;line-height:1.35}
+  #lf-standings .lf-standings-table th{font-size:9px;word-break:normal}
+  #lf-standings .lf-standings-table th:nth-child(1),
+  #lf-standings .lf-standings-table td:nth-child(1){width:7%}
+  #lf-standings .lf-standings-table th:nth-child(2),
+  #lf-standings .lf-standings-table td:nth-child(2){width:31%;text-align:right}
+  #lf-standings .lf-standings-table th:nth-child(3),
+  #lf-standings .lf-standings-table td:nth-child(3){width:9%}
+  #lf-standings .lf-standings-table th:nth-child(4),
+  #lf-standings .lf-standings-table td:nth-child(4),
+  #lf-standings .lf-standings-table th:nth-child(5),
+  #lf-standings .lf-standings-table td:nth-child(5),
+  #lf-standings .lf-standings-table th:nth-child(6),
+  #lf-standings .lf-standings-table td:nth-child(6){width:8%}
+  #lf-standings .lf-standings-table th:nth-child(7),
+  #lf-standings .lf-standings-table td:nth-child(7){width:13%}
+  #lf-standings .lf-standings-table th:nth-child(8),
+  #lf-standings .lf-standings-table td:nth-child(8){width:16%}
+  #lf-standings .lf-standings-team{min-width:0;gap:4px;justify-content:flex-start;font-size:10px;overflow:hidden}
+  #lf-standings .lf-standings-team img{width:17px;height:17px;flex:0 0 17px}
+  #lf-standings .lf-standings-team span{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #lf-standings .lf-standings-table td>b{font-size:11px;color:#bafff4}
+  #lf-standings .live-panel{padding:12px}
+}
+@media(max-width:370px){
+  #lf-standings .lf-standings-table{font-size:9px}
+  #lf-standings .lf-standings-table th,#lf-standings .lf-standings-table td{padding:7px 1px}
+  #lf-standings .lf-standings-team{font-size:9px}
+  #lf-standings .lf-standings-team img{width:15px;height:15px;flex-basis:15px}
+}
