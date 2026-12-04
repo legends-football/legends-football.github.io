@@ -19,3 +19,7 @@ jobs:
           done
       - name: Validate site assets and data
         run: node scripts/validate-site.mjs
+
+      - name: Check live provider club coverage
+        continue-on-error: true
+        run: node scripts/check-current-rosters.mjs
