@@ -1,0 +1,21 @@
+name: Site validation
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          for file in assets/js/*.js; do
+            node --check "$file"
+          done
+      - name: Validate site assets and data
+        run: node scripts/validate-site.mjs
