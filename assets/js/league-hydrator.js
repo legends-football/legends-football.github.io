@@ -20,7 +20,7 @@
    const id=old?old.id:100000+Number(t.id);if(used.has(id))throw new Error('duplicate local club id '+id);used.add(id);
    const name=t.name||t.shortName||'Unknown club',venue=t.venue||old?.stadium||'',founded=Number(t.founded)||old?.year||0,fa=old?.fa||faNames[name]||faNames[t.shortName]||name,crest=t.crest||t.crestUrl||old?.crest||'';
    const description=old?.description||fa+' باشگاهی از '+COUNTRIES[code]+' است که در فصل ۲۰۲۶–۲۷ در '+LEAGUES[code]+' حضور دارد. ورزشگاه خانگی: '+(venue||'در انتظار تأیید')+'.';
-   next.push({...old,id,en:name,fa,country:COUNTRIES[code],league:LEAGUES[code],short:t.tla||old?.short||'FC',crest,fallback:old?.fallback||svg(t.tla||'FC'),c1:old?.c1||'#76cfe0',c2:old?.c2||'#f1f5f9',year:founded,stadium:venue,apiId:Number(t.id),providerId:Number(t.id),dataStatus:'provider-only',description});
+   next.push({...old,id,en:name,fa,country:COUNTRIES[code],league:LEAGUES[code],short:t.tla||old?.short||'FC',crest,fallback:old?.fallback||svg(t.tla||'FC'),c1:old?.c1||'#76cfe0',c2:old?.c2||'#f1f5f9',year:founded,stadium:venue,apiId:Number(t.id),providerId:Number(t.id),dataStatus:old?'dossier-available':'provider-only',description});
   }
   const total=Object.values(raw).reduce((n,x)=>n+x.length,0);
   if(total!==96||Object.entries(EXPECTED).some(([k,n])=>(raw[k]||[]).length!==n))throw new Error('incomplete roster; not publishing partial league data');
