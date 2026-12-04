@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { runInNewContext } from 'node:vm';
 // Includes a live smoke test for the head-to-head route.
+// H2H endpoint smoke test uses a versioned cache key.
 const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/live-football';
 const key='sb_publishable_Zo5EYx1Yl5wMGc1GWcQBBA_I-lF9ZDR';
 const expected={PL:20,PD:20,BL1:18,SA:20,FL1:18};
