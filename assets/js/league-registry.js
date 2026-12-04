@@ -112,6 +112,14 @@
       }
       CLUB_HONOURS[club.id]=honours;
       club.adminSources=Array.isArray(row.sources)?row.sources:[];
+      const dossier=Array.isArray(window.LEGENDS_DOSSIER_DATA)?window.LEGENDS_DOSSIER_DATA.find(item=>Number(item.id)===Number(club.id)):null;
+      if(dossier){
+        dossier.name=club.en;dossier.nameFa=club.fa;dossier.clubDescription=club.description;
+        dossier.founded=club.year;dossier.stadium=club.stadium;
+        dossier.identity=honours.identity;dossier.era=honours.era;dossier.legends=honours.legends;
+        dossier.honours={league:honours.league,cup:honours.cup,leagueCup:honours.leagueCup,ucl:honours.ucl,europe:honours.europe};
+        dossier.adminSources=club.adminSources;
+      }
       applied++;
     }
     return applied;
@@ -142,11 +150,12 @@
     const survivingIds = new Set(CLUBS.map(club=>Number(club.id)));
     if (Array.isArray(window.LEGENDS_DOSSIER_DATA)) {
       const seenDossiers = new Set();
-      window.LEGENDS_DOSSIER_DATA = window.LEGENDS_DOSSIER_DATA.filter(item => {
+      const dossierRows = window.LEGENDS_DOSSIER_DATA.filter(item => {
         const id=Number(item.id);
         if (!survivingIds.has(id) || seenDossiers.has(id)) return false;
         seenDossiers.add(id); return true;
       });
+      window.LEGENDS_DOSSIER_DATA.splice(0, window.LEGENDS_DOSSIER_DATA.length, ...dossierRows);
     }
     const nextId = () => Math.max(0,...CLUBS.map(c=>Number(c.id)||0),...(typeof CLUB_HONOURS!=='undefined'?Object.keys(CLUB_HONOURS).map(Number):[]))+1;
     for (let i=0;i<leagues.length;i++) {
@@ -185,10 +194,10 @@
             window.LEGENDS_DOSSIER_DATA.push({
               id, name:team.name||name, nameFa:fa, country:club.country, league:league.name,
               founded:team.founded||null, stadium:team.venue||null, shortCode:team.tla||null,
-              clubDescription:club.description, honours:[], era:'در انتظار ممیزی تاریخی',
-              legends:[], identity:{status:'provider-only'},
-              countingPolicy:{status:'not-audited'},
-              auditFields:{source:'football-data.org',verifiedAt:new Date().toISOString(),status:'provider-only'},
+              clubDescription:club.description, honours:{league:0,cup:0,leagueCup:0,ucl:0,europe:0}, era:'در انتظار ممیزی تاریخی',
+              legends:'اطلاعات در انتظار بررسی', identity:'اطلاعات پایه از منبع داده فوتبال دریافت شده است؛ تاریخچه و افتخارات هنوز ممیزی نشده‌اند.',
+              countingPolicy:'اطلاعات افتخارات تا زمان بررسی منابع اولیه منتشر نمی‌شود.',
+              auditFields:['منبع: football-data.org','سال تأسیس و ورزشگاه در انتظار بررسی مستقل'],
               updatedAt:new Date().toISOString(), dataStatus:'provider-only',
               searchAliases:[team.name,name,team.tla,club.country,league.name].filter(Boolean)
             });
