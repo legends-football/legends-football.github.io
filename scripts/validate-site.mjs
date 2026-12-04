@@ -4,13 +4,13 @@ import { resolve } from 'node:path';
 const root = process.cwd();
 const html = readFileSync(resolve(root, 'index.html'), 'utf8');
 const allowed = new Set(['Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1']);
-const localScripts = [...html.matchAll(/<script\\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p));
-const localStyles = [...html.matchAll(/<link\\b[^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p) && /\\.css$/i.test(p));
+const localScripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p));
+const localStyles = [...html.matchAll(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p) && /\.css$/i.test(p));
 for (const path of [...localScripts, ...localStyles]) {
   if (!existsSync(resolve(root, path))) throw new Error('Missing local asset: ' + path);
 }
-if (/<style\\b/i.test(html)) throw new Error('Inline styles remain in index.html');
-const executableInline = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)].filter(m => !/application\\/(?:ld\\+json|json)/i.test(m[1]) && m[2].trim());
+if (/<style\b/i.test(html)) throw new Error('Inline styles remain in index.html');
+const executableInline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/application\/(?:ld\+json|json)/i.test(m[1]) && m[2].trim());
 if (executableInline.length) throw new Error('Executable inline scripts remain in index.html');
 function readAssignment(path, variable) {
   const source = readFileSync(resolve(root, path), 'utf8');
@@ -25,7 +25,7 @@ for (const item of [...clubs, ...dossiers]) {
 }
 const ids = clubs.map(c => Number(c.id));
 if (new Set(ids).size !== ids.length) throw new Error('Duplicate internal club IDs');
-const providerIds = clubs.map(c => Number((c.crest || '').match(/\\/(\\d+)\\.png/)?.[1] || 0)).filter(Boolean);
+const providerIds = clubs.map(c => Number((c.crest || '').match(/\/(\d+)\.png/)?.[1] || 0)).filter(Boolean);
 if (new Set(providerIds).size !== providerIds.length) throw new Error('Duplicate provider team IDs in static registry');
 if (!localScripts.includes('assets/js/league-registry.js')) throw new Error('Live five-league registry loader is not linked');
 console.log(JSON.stringify({ htmlBytes: Buffer.byteLength(html), localScripts: localScripts.length, localStyles: localStyles.length, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed] }, null, 2));
