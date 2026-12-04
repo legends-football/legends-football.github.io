@@ -1,0 +1,159 @@
+/* LEGENDS PRO — live five-league club registry.
+   The provider supplies team identity, crest, founded year and venue.
+   Historical honours are never fabricated for provider-only clubs. */
+(() => {
+  'use strict';
+  const endpoint = 'https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/live-football';
+  const anon = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ya2Nhcmprd21pb2xqdmRzYnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjExMTYwMDAsImV4cCI6MjA3NjY5MjAwMH0.eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ya2Nhcmprd21pb2xqdmRzYnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NTExNTIsImV4cCI6MjEwODIyNzE1Mn0.GCm3HeuqtdLvjVjRmc1zf6PFSMdS_ahhjPi8Exrx-VU';
+  const leagues = [
+    {code:'PL', name:'Premier League', country:'England', accent:'#8b5cf6'},
+    {code:'PD', name:'La Liga', country:'Spain', accent:'#f97316'},
+    {code:'SA', name:'Serie A', country:'Italy', accent:'#38bdf8'},
+    {code:'BL1', name:'Bundesliga', country:'Germany', accent:'#ef4444'},
+    {code:'FL1', name:'Ligue 1', country:'France', accent:'#22c55e'}
+  ];
+  const faNames = {
+    'afc bournemouth':'بورنموث','bournemouth':'بورنموث','brentford fc':'برنتفورد','brentford':'برنتفورد',
+    'brighton & hove albion':'برایتون','brighton':'برایتون','burnley fc':'برنلی','burnley':'برنلی',
+    'crystal palace fc':'کریستال پالاس','crystal palace':'کریستال پالاس','everton fc':'اورتون','everton':'اورتون',
+    'fulham fc':'فولام','fulham':'فولام','leeds united fc':'لیدز یونایتد','leeds united':'لیدز یونایتد',
+    'nottingham forest fc':'ناتینگهام فارست','nottingham forest':'ناتینگهام فارست','sunderland afc':'ساندرلند','sunderland':'ساندرلند',
+    'wolverhampton wanderers fc':'ولورهمپتون','wolverhampton':'ولورهمپتون','west ham united fc':'وستهم','west ham':'وستهم',
+    'deportivo alavés':'آلاوس','alavés':'آلاوس','athletic club':'اتلتیک بیلبائو','elche cf':'الچه','elche':'الچه',
+    'rcd espanyol de barcelona':'اسپانیول','espanyol':'اسپانیول','getafe cf':'ختافه','getafe':'ختافه',
+    'girona fc':'ژیرونا','girona':'ژیرونا','levante ud':'لوانته','levante':'لوانته','rcd mallorca':'مایورکا','mallorca':'مایورکا',
+    'ca osasuna':'اوساسونا','osasuna':'اوساسونا','real oviedo':'رئال اوویدو','oviedo':'اوویدو',
+    'rayo vallecano de madrid':'رایو وایکانو','rayo vallecano':'رایو وایکانو','rc celta de vigo':'سلتاویگو','celta':'سلتاویگو',
+    'atalanta bc':'آتالانتا','atalanta':'آتالانتا','bologna fc 1909':'بولونیا','bologna':'بولونیا',
+    'cagliari calcio':'کالیاری','cagliari':'کالیاری','como 1907':'کومو','como':'کومو','us cremonese':'کرمونزه','cremonese':'کرمونزه',
+    'acf fiorentina':'فیورنتینا','fiorentina':'فیورنتینا','genoa cfc':'جنوا','genoa':'جنوا',
+    'fc internazionale milano':'اینتر','inter':'اینتر','juventus fc':'یوونتوس','juventus':'یوونتوس',
+    'ss lazio':'لاتزیو','lazio':'لاتزیو','us lecce':'لچه','lecce':'لچه','ssc napoli':'ناپولی','napoli':'ناپولی',
+    'parma calcio 1913':'پارما','parma':'پارما','pisa sc':'پیزا','pisa':'پیزا','as roma':'رم','roma':'رم',
+    'us sassuolo calcio':'ساسولو','sassuolo':'ساسولو','torino fc':'تورینو','torino':'تورینو',
+    'udinese calcio':'اودینزه','udinese':'اودینزه','hellas verona fc':'هلاس ورونا','verona':'هلاس ورونا',
+    'fc augsburg':'آگزبورگ','augsburg':'آگزبورگ','fc bayern münchen':'بایرن مونیخ','bayern munich':'بایرن مونیخ',
+    'borussia dortmund':'بوروسیا دورتموند','dortmund':'دورتموند','eintracht frankfurt':'آینتراخت فرانکفورت',
+    'sc freiburg':'فرایبورگ','freiburg':'فرایبورگ','hamburger sv':'هامبورگ','hamburg':'هامبورگ',
+    '1. fc heidenheim 1846':'هایدنهایم','heidenheim':'هایدنهایم','tsg 1899 hoffenheim':'هوفنهایم','hoffenheim':'هوفنهایم',
+    '1. fc köln':'کلن','fc köln':'کلن','köln':'کلن','rb leipzig':'لایپزیگ','leipzig':'لایپزیگ',
+    'bayer 04 leverkusen':'بایر لورکوزن','bayer leverkusen':'بایر لورکوزن','mainz 05':'ماینتس',
+    'borussia mönchengladbach':'بوروسیا مونشن‌گلادباخ','mönchengladbach':'مونشن‌گلادباخ',
+    'fc st. pauli':'سن پائولی','st. pauli':'سن پائولی','vfb stuttgart':'اشتوتگارت','stuttgart':'اشتوتگارت',
+    '1. fc union berlin':'یونیون برلین','union berlin':'یونیون برلین','sv werder bremen':'وردربرمن','werder bremen':'وردربرمن',
+    'vfl wolfsburg':'ولفسبورگ','wolfsburg':'ولفسبورگ',
+    'angers sco':'آنژه','angers':'آنژه','aj auxerre':'اوسر','auxerre':'اوسر','stade brestois 29':'برست','brest':'برست',
+    'le havre ac':'لوآور','le havre':'لوآور','rc lens':'لانس','lens':'لانس','losc lille':'لیل','lille':'لیل',
+    'fc lorient':'لورین','lorient':'لورین','olympique lyonnais':'لیون','lyon':'لیون',
+    'olympique de marseille':'مارسی','marseille':'مارسی','fc metz':'متز','metz':'متز',
+    'as monaco fc':'موناکو','monaco':'موناکو','fc nantes':'نانت','nantes':'نانت',
+    'ogc nice':'نیس','nice':'نیس','paris fc':'پاریس اف‌سی','paris saint-germain':'پاری سن ژرمن','paris sg':'پاری سن ژرمن',
+    'stade rennais fc':'رن','rennes':'رن','rc strasbourg alsace':'استراسبورگ','strasbourg':'استراسبورگ',
+    'toulouse fc':'تولوز','toulouse':'تولوز'
+  };
+  const crestId = club => {
+    const m = String(club?.crest || '').match(/\/(\d+)\.(?:png|svg)(?:\?.*)?$/i);
+    return m ? Number(m[1]) : 0;
+  };
+  const fallbackBadge = (short, accent) => {
+    const label = String(short || 'FC').slice(0,3).replace(/[<>&]/g,'');
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="240" height="280" viewBox="0 0 240 280"><path d="M120 10 218 42 210 160Q198 225 120 266 42 225 30 160L22 42Z" fill="#101c2c" stroke="'+accent+'" stroke-width="7"/><text x="120" y="154" text-anchor="middle" fill="#fff" font-family="Arial" font-size="46" font-weight="800">'+label+'</text><path d="M76 185H164" stroke="'+accent+'" stroke-width="4"/></svg>';
+    return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+  };
+  const headers = {Accept:'application/json', apikey:anon, Authorization:'Bearer '+anon};
+  async function getLeague(league) {
+    const url = endpoint + '?type=teams&competition=' + encodeURIComponent(league.code);
+    const response = await window.LEGENDS_API_FETCH(url, {
+      headers, cache:'no-store', signal:AbortSignal.timeout(30000)
+    });
+    const body = await response.json().catch(()=>({}));
+    if (!response.ok) throw new Error(body.error || ('HTTP '+response.status));
+    return Array.isArray(body.teams) ? body.teams : [];
+  }
+  function ensureHonours(id) {
+    if (typeof CLUB_HONOURS === 'undefined' || CLUB_HONOURS[id]) return;
+    CLUB_HONOURS[id] = {
+      league:0, cup:0, leagueCup:0, ucl:0, europe:0,
+      era:'پرونده پایه؛ تاریخچه در انتظار بررسی منبع‌به‌منبع',
+      legends:'اطلاعات در حال تکمیل',
+      identity:'اطلاعات هویتی و ورزشی پایه از منبع داده فوتبال دریافت شده است. افتخارات و اسطوره‌ها تا زمان بررسی منابع معتبر نمایش داده نمی‌شوند.'
+    };
+  }
+  async function hydrate() {
+    if (!window.LEGENDS_API_FETCH || !Array.isArray(window.LEGENDS_CLUBS)) return;
+    const results = await Promise.allSettled(leagues.map(getLeague));
+    let added=0, updated=0, failed=0, received=0;
+    const nextId = () => Math.max(0,...CLUBS.map(c=>Number(c.id)||0))+1;
+    for (let i=0;i<leagues.length;i++) {
+      const result=results[i], league=leagues[i];
+      if (result.status!=='fulfilled') { failed++; continue; }
+      const teams=result.value; received+=teams.length;
+      for (const team of teams) {
+        const providerId=Number(team.id);
+        if (!providerId) continue;
+        const crest='https://crests.football-data.org/'+providerId+'.png';
+        let club=CLUBS.find(c=>crestId(c)===providerId);
+        if (club) {
+          club.apiId=providerId;
+          club.crest=crest;
+          club.short=team.tla||club.short;
+          club.en=team.shortName||team.name||club.en;
+          club.year=club.year||team.founded||'—';
+          club.stadium=club.stadium||team.venue||'ثبت نشده';
+          club.dataStatus='dossier';
+          updated++;
+        } else {
+          const id=nextId();
+          const name=team.shortName||team.name||'Unknown club';
+          const fa=faNames[String(team.shortName||'').toLowerCase()]||faNames[String(team.name||'').toLowerCase()]||name;
+          club={
+            id, apiId:providerId, en:team.name||name, fa, country:team.area?.name||league.country,
+            league:league.name, short:team.tla||'FC', crest, fallback:fallbackBadge(team.tla||name.slice(0,3),league.accent),
+            c1:league.accent, c2:'#ffffff', year:team.founded||'—', stadium:team.venue||'ثبت نشده',
+            description:'اطلاعات پایه این باشگاه از فهرست رسمی تیم‌های رقابت دریافت شده است. تاریخچه، افتخارات و رکوردها هنوز به‌صورت مستقل راستی‌آزمایی نشده‌اند.',
+            dataStatus:'provider-only'
+          };
+          CLUBS.push(club);
+          added++;
+          ensureHonours(id);
+          if (Array.isArray(window.LEGENDS_DOSSIER_DATA)) {
+            window.LEGENDS_DOSSIER_DATA.push({
+              id, name:team.name||name, nameFa:fa, country:club.country, league:league.name,
+              founded:team.founded||null, stadium:team.venue||null, shortCode:team.tla||null,
+              clubDescription:club.description, honours:[], era:'در انتظار ممیزی تاریخی',
+              legends:[], identity:{status:'provider-only'},
+              countingPolicy:{status:'not-audited'},
+              auditFields:{source:'football-data.org',verifiedAt:new Date().toISOString(),status:'provider-only'},
+              updatedAt:new Date().toISOString(), dataStatus:'provider-only',
+              searchAliases:[team.name,name,team.tla,club.country,league.name].filter(Boolean)
+            });
+          }
+          for (const selectId of ['dossierSelect','compareA','compareB']) {
+            const select=document.getElementById(selectId);
+            if (select && ![...select.options].some(o=>Number(o.value)===id)) {
+              const option=document.createElement('option');
+              option.value=String(id); option.textContent=fa+' — '+name;
+              select.appendChild(option);
+            }
+          }
+        }
+      }
+    }
+    const total=leagues.reduce((n,l,i)=>n+(results[i].status==='fulfilled'?results[i].value.length:0),0);
+    window.LEGENDS_LEAGUE_COVERAGE={
+      competitions:leagues.length, successful:leagues.length-failed, failed,
+      providerTeams:received, uniqueClubs:CLUBS.length, added, updated,
+      checkedAt:new Date().toISOString()
+    };
+    const status=document.getElementById('leagueCoverageStatus');
+    if(status) status.textContent=failed
+      ? 'همگام‌سازی ناقص: '+(leagues.length-failed)+'/5 لیگ؛ '+CLUBS.length+' باشگاه در دسترس'
+      : 'فهرست منبع داده: '+CLUBS.length+' باشگاه از ۵ لیگ';
+    if(typeof window.renderClubs==='function') window.renderClubs();
+    if(typeof window.renderTrophyVault==='function') window.renderTrophyVault();
+    if(typeof window.renderCompare==='function') window.renderCompare();
+    document.getElementById('dossierSelect')?.dispatchEvent(new Event('change',{bubbles:true}));
+    window.dispatchEvent(new CustomEvent('legends:clubs-updated',{detail:window.LEGENDS_LEAGUE_COVERAGE}));
+  }
+  document.addEventListener('DOMContentLoaded',()=>{hydrate().catch(error=>console.warn('[LEGENDS] league registry sync failed',error));},{once:true});
+})();
