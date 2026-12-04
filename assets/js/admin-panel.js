@@ -10,7 +10,7 @@ function setVisible(on){$('adminPanel')?.classList.toggle('hidden',!on);$('admin
 function updateStats(){
  const published=rows.filter(r=>r.status==='published').length;
  const coverage=window.LEGENDS_LEAGUE_COVERAGE;
- $('adminClubTotal').textContent=coverage?.uniqueClubs??'—';
+ $('adminClubTotal').textContent=rows.length;
  $('adminPublishedTotal').textContent=published;
  $('adminDraftTotal').textContent=rows.length-published;
  $('adminUpdatedAt').textContent=rows[0]?.updated_at?new Date(rows[0].updated_at).toLocaleDateString('fa-IR'):'—';
