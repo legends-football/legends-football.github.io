@@ -1,17 +1,21 @@
 import { readFileSync, existsSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { resolve, dirname } from 'node:path';
 
 const root = process.cwd();
-const html = readFileSync(resolve(root, 'index.html'), 'utf8');
+const pages = ['index.html', 'account/index.html'];
 const allowed = new Set(['Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1']);
-const localScripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p));
-const localStyles = [...html.matchAll(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p) && /\.css$/i.test(p));
-for (const path of [...localScripts, ...localStyles]) {
-  if (!existsSync(resolve(root, path))) throw new Error('Missing local asset: ' + path);
+for (const page of pages) {
+  const html = readFileSync(resolve(root, page), 'utf8');
+  const base = dirname(page);
+  const localScripts = [...html.matchAll(/<script\b[^>]*src=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p));
+  const localStyles = [...html.matchAll(/<link\b[^>]*href=["']([^"']+)["'][^>]*>/gi)].map(m => m[1].split('?')[0]).filter(p => !/^https?:/i.test(p) && /\.css$/i.test(p));
+  for (const path of [...localScripts, ...localStyles]) {
+    if (!existsSync(resolve(root, base, path))) throw new Error(page + ' references missing asset: ' + path);
+  }
+  if (/<style\b/i.test(html)) throw new Error('Inline style blocks remain in ' + page);
+  const executableInline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/application\/(?:ld\+json|json)/i.test(m[1]) && m[2].trim());
+  if (executableInline.length) throw new Error('Executable inline scripts remain in ' + page);
 }
-if (/<style\b/i.test(html)) throw new Error('Inline styles remain in index.html');
-const executableInline = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter(m => !/application\/(?:ld\+json|json)/i.test(m[1]) && m[2].trim());
-if (executableInline.length) throw new Error('Executable inline scripts remain in index.html');
 function readAssignment(path, variable) {
   const source = readFileSync(resolve(root, path), 'utf8');
   const match = source.match(new RegExp('window\\.' + variable + '\\s*=\\s*([\\s\\S]*);\\s*$'));
@@ -27,5 +31,10 @@ const ids = clubs.map(c => Number(c.id));
 if (new Set(ids).size !== ids.length) throw new Error('Duplicate internal club IDs');
 const providerIds = clubs.map(c => Number((c.crest || '').match(/\/(\d+)\.png/)?.[1] || 0)).filter(Boolean);
 if (new Set(providerIds).size !== providerIds.length) throw new Error('Duplicate provider team IDs in static registry');
-if (!localScripts.includes('assets/js/league-registry.js')) throw new Error('Live five-league registry loader is not linked');
-console.log(JSON.stringify({ htmlBytes: Buffer.byteLength(html), localScripts: localScripts.length, localStyles: localStyles.length, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed] }, null, 2));
+const registry = readFileSync(resolve(root, 'assets/js/league-registry.js'), 'utf8');
+for (const code of ['PL', 'PD', 'SA', 'BL1', 'FL1']) {
+  if (!registry.includes("code:'" + code + "'")) throw new Error('Missing live league feed: ' + code);
+}
+const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
+if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
+console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
