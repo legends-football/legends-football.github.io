@@ -64,11 +64,11 @@ function renderClubMatchRows(items,clubId,upcoming=false){
  }).join('');
 }
 async function loadClubForm(c){
- const host=document.getElementById('clubFormPanel');if(!host)return;
+ const host=document.getElementById('clubFormPanel');if(!host)return;host.dataset.clubId=String(c.id);
  const providerId=Number(c.apiId||String(c.crest||'').match(/\\/(\\d+)\\.png(?:\\?.*)?$/)?.[1]||0);
  if(!providerId){host.innerHTML='<p class="club-form-empty">شناسهٔ تیم در سرویس نتایج موجود نیست؛ آمار این پرونده از روی نام حدس زده نمی‌شود.</p>';return;}
  const cached=CLUB_FORM_CACHE.get(providerId);
- if(cached&&Date.now()-cached.at<5*60*1000){paintClubForm(host,cached.data,providerId);return;}
+ if(cached&&Date.now()-cached.at<5*60*1000){if(host.dataset.clubId===String(c.id))paintClubForm(host,cached.data,providerId);return;}
  host.innerHTML='<p class="club-form-empty">در حال دریافت پنج نتیجهٔ اخیر و پنج مسابقهٔ آینده…</p>';
  try{
   const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/live-football?type=team-form&teamId='+providerId+'&limit=5';
@@ -76,7 +76,7 @@ async function loadClubForm(c){
   const response=await window.LEGENDS_API_FETCH(endpoint,{headers:{Accept:'application/json',apikey:key,Authorization:'Bearer '+key},cache:'no-store'});
   if(!response.ok)throw new Error('دریافت فرم تیم ناموفق بود ('+response.status+')');
   const data=await response.json();if(!Array.isArray(data.matches))throw new Error(data.error||'پاسخ سرویس معتبر نیست.');
-  CLUB_FORM_CACHE.set(providerId,{at:Date.now(),data});paintClubForm(host,data,providerId);
+  CLUB_FORM_CACHE.set(providerId,{at:Date.now(),data});if(host.dataset.clubId===String(c.id))paintClubForm(host,data,providerId);
  }catch(error){host.innerHTML='<p class="club-form-empty">'+esc(error.message||'خطای دریافت اطلاعات')+'؛ بعداً دوباره تلاش کن.</p>';}
 }
 function paintClubForm(host,data,providerId){
