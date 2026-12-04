@@ -138,11 +138,11 @@ const STADIUM_IMAGE_CACHE=new Map();
 async function loadStadiumPhoto(club){
  const wrap=document.querySelector('#modalContent [data-stadium-feature]');if(!wrap)return;
  const img=wrap.querySelector('[data-stadium-photo]'),caption=wrap.querySelector('[data-stadium-caption]');if(!img)return;
- const key=club.en+' stadium';
+ const key=(club.stadium||'')+' '+club.en;
  try{
   let src=STADIUM_IMAGE_CACHE.get(key);
   if(src===undefined){
-   const q='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent('"'+key+'"')+'&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=900&format=json&origin=*';
+   const q='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(key)+'&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=900&format=json&origin=*';
    const r=await fetch(q,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('stadium image search failed');
    const d=await r.json(),pages=Object.values(d?.query?.pages||{});
    const page=pages.find(p=>p.thumbnail?.source&&/stadium|arena|ground/i.test(p.title||''))||pages.find(p=>p.thumbnail?.source);
