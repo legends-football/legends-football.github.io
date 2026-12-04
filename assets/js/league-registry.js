@@ -73,7 +73,7 @@
   function ensureHonours(id) {
     if (typeof CLUB_HONOURS === 'undefined' || CLUB_HONOURS[id]) return;
     CLUB_HONOURS[id] = {
-      league:0, cup:0, leagueCup:0, ucl:0, europe:0,
+      league:0, cup:0, leagueCup:0, ucl:0, europe:0, auditStatus:'not-audited',
       era:'پرونده پایه؛ تاریخچه در انتظار بررسی منبع‌به‌منبع',
       legends:'اطلاعات در حال تکمیل',
       identity:'اطلاعات هویتی و ورزشی پایه از منبع داده فوتبال دریافت شده است. افتخارات و اسطوره‌ها تا زمان بررسی منابع معتبر نمایش داده نمی‌شوند.'
@@ -99,7 +99,7 @@
         if(typeof payload[field]==='string' && payload[field].trim()) club[field]=payload[field].trim().slice(0,1200);
       }
       if(Number.isInteger(Number(payload.year)) && Number(payload.year)>1800 && Number(payload.year)<=new Date().getFullYear()) club.year=Number(payload.year);
-      const honours=CLUB_HONOURS[club.id]||{league:0,cup:0,leagueCup:0,ucl:0,europe:0,era:'دوران‌های ماندگار در انتظار ممیزی',legends:'اطلاعات در انتظار ممیزی',identity:'اطلاعات هویتی در انتظار بررسی منبع‌به‌منبع'};
+      const honours=CLUB_HONOURS[club.id]||{league:0,cup:0,leagueCup:0,ucl:0,europe:0,auditStatus:'not-audited',era:'دوران‌های ماندگار در انتظار ممیزی',legends:'اطلاعات در انتظار ممیزی',identity:'اطلاعات هویتی در انتظار بررسی منبع‌به‌منبع'};
       if(typeof payload.identity==='string') honours.identity=payload.identity.slice(0,1800);
       if(typeof payload.era==='string') honours.era=payload.era.slice(0,300);
       if(Array.isArray(payload.legends)) honours.legends=payload.legends.filter(x=>typeof x==='string').slice(0,30).join('، ');
@@ -110,8 +110,10 @@
             honours[field]=Math.min(500,Math.floor(Number(payload.honours[field])));
         }
       }
-      CLUB_HONOURS[club.id]=honours;
       club.adminSources=Array.isArray(row.sources)?row.sources:[];
+      const hasSource=club.adminSources.some(source=>/^https?:\/\//i.test(String(source?.url||'')));
+      honours.auditStatus=payload.verificationStatus==='verified' && hasSource ? 'verified' : 'not-audited';
+      CLUB_HONOURS[club.id]=honours;
       const dossier=Array.isArray(window.LEGENDS_DOSSIER_DATA)?window.LEGENDS_DOSSIER_DATA.find(item=>Number(item.id)===Number(club.id)):null;
       if(dossier){
         dossier.name=club.en;dossier.nameFa=club.fa;dossier.clubDescription=club.description;
