@@ -588,3 +588,10 @@ img{ image-rendering:auto }
  .live-match:hover,.club-card:hover,.feature-card:hover,.trophy-card:hover{transform:none!important}
 }
 @media(prefers-reduced-motion:reduce){#live-center .live-match,#live-center .live-match:before{transition:none!important}}
+
+/* Source provenance in club dossiers */
+.dossier-sources{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+.dossier-source{padding:12px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.025);min-width:0}
+.dossier-source strong{display:block;color:var(--text);overflow-wrap:anywhere}
+.dossier-source p{margin:6px 0;color:var(--muted);font-size:13px}
+.dossier-source a{display:inline-block;margin-top:6px;color:var(--gold);font-size:13px}
