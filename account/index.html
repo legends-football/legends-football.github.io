@@ -51,7 +51,7 @@
   <div class="cardhead"><div><h2>⚙ مرکز مدیریت LEGENDS PRO</h2><p class="muted small">مدیریت امن محتوای پرونده باشگاه‌ها؛ دسترسی فقط برای حساب دارای نقش مدیر.</p></div><span class="pill">SECURE ADMIN</span></div>
   <div id="adminInfo" class="status">در انتظار تأیید نقش مدیر…</div>
   <div class="admin-stats">
-    <article><span>تعداد باشگاه‌های همگام‌شده</span><strong id="adminClubTotal">—</strong></article>
+    <article><span>کل پرونده‌های مدیریت‌شده</span><strong id="adminClubTotal">—</strong></article>
     <article><span>محتوای منتشرشده</span><strong id="adminPublishedTotal">—</strong></article>
     <article><span>پیش‌نویس‌ها</span><strong id="adminDraftTotal">—</strong></article>
     <article><span>آخرین بروزرسانی</span><strong id="adminUpdatedAt">—</strong></article>
@@ -67,7 +67,7 @@
       <select id="adminLeagueCode"><option value="PL">Premier League</option><option value="PD">La Liga</option><option value="SA">Serie A</option><option value="BL1">Bundesliga</option><option value="FL1">Ligue 1</option></select>
       <label for="adminPayload">محتوای پرونده (JSON object)</label>
       <textarea id="adminPayload" rows="10" spellcheck="false">{}</textarea>
-      <label for="adminSources">منابع (JSON array از لینک‌ها و توضیحات)</label>
+      <label for="adminSources">منابع (JSON array با title و url و description)</label>
       <textarea id="adminSources" rows="5" spellcheck="false">[]</textarea>
       <label for="adminStatus">وضعیت انتشار</label>
       <select id="adminStatus"><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option></select>
