@@ -6,7 +6,7 @@ for(const [code,count] of Object.entries(expected)){
  try{
   const response=await fetch(endpoint+'?type=teams&competition='+code,{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'},signal:AbortSignal.timeout(25000)});
   const data=await response.json();
-  results[code]={http:response.status,count:Array.isArray(data.teams)?data.teams.length:0,expected:count};
+  results[code]={http:response.status,count:Array.isArray(data.teams)?data.teams.length:0,expected:count,teams:Array.isArray(data.teams)?data.teams.map(team=>team.name):[]};
  }catch(error){results[code]={error:String(error?.message||error),expected:count}}
 }
 const total=Object.values(results).reduce((sum,item)=>sum+(item.count||0),0);
