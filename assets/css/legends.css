@@ -814,3 +814,6 @@ img{ image-rendering:auto }
 
 /* Simplified navigation: retain only the requested football core. */
 #dailySpotlight,#favorite-match-center,#golden-eras,#compare,#data-lab,#about,#game-mode,#season-2026-center{display:none!important}
+
+/* Stadium gallery in every club dossier */
+.stadium-feature-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:center}.stadium-feature-grid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:16px;border:1px solid var(--line,#26384b);background:#0b1725}.stadium-feature-grid h3{margin:0 0 8px}.stadium-feature-grid p{color:var(--muted,#9aaabd);line-height:1.9;margin:6px 0}.stadium-capacity{font-weight:700;color:var(--text,#edf5ff)!important}@media(max-width:620px){.stadium-feature-grid{grid-template-columns:1fr}}
