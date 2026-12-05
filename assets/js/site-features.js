@@ -140,8 +140,18 @@ async function loadLegendCardImage(img){
   if(!request){
    request=(async()=>{try{
     const url='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(key)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
-    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('portrait request failed');
-    const data=await response.json();let found=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+    let found='';
+    try{
+     const response=await fetch(url,{headers:{Accept:'application/json'}});
+     if(response.ok){const data=await response.json();found=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';}
+    }catch(_){}
+    if(!found){
+     try{
+      const summaryUrl='https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(key.replace(/ /g,'_'));
+      const summaryResponse=await fetch(summaryUrl,{headers:{Accept:'application/json'}});
+      if(summaryResponse.ok){const summary=await summaryResponse.json();found=summary.thumbnail?.source||summary.originalimage?.source||'';}
+     }catch(_){}
+    }
     if(!found){
      const lookup='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(x.en)+'&language=en&uselang=en&type=item&limit=5&format=json&origin=*';
      const wr=await fetch(lookup,{headers:{Accept:'application/json'}});
@@ -161,13 +171,10 @@ async function loadLegendCardImage(img){
  }
  if(src&&img.isConnected){img.src=src;img.hidden=false}
 }
-let legendImageObserver=null;
 function observeLegendImages(){
  const imgs=[...$('lv-grid').querySelectorAll('[data-player-image]')];
- if('IntersectionObserver' in window){
-  if(!legendImageObserver)legendImageObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){legendImageObserver.unobserve(entry.target);loadLegendCardImage(entry.target)}}),{rootMargin:'180px'});
-  imgs.forEach(img=>legendImageObserver.observe(img));
- }else imgs.forEach(img=>loadLegendCardImage(img));
+ // Load portraits immediately: hidden tabs can prevent IntersectionObserver from firing.
+ imgs.forEach(img=>{loadLegendCardImage(img).catch(()=>{img.hidden=true})});
 }
 function drawLegends(){const q=$('lv-search').value.trim().toLowerCase(),era=$('lv-era').value,sort=$('lv-sort').value;let arr=legends.filter(x=>(pos==='all'||x.pos===pos)&&(era==='all'||x.era===era)&&[x.fa,x.en,x.country,x.club,x.desc].join(' ').toLowerCase().includes(q));if(sort==='name')arr.sort((a,b)=>a.fa.localeCompare(b.fa,'fa'));if(sort==='year')arr.sort((a,b)=>a.year-b.year);$('lv-count').textContent=arr.length;$('lv-grid').innerHTML=arr.length?arr.map((x,i)=>`<article class="lv-card" style="--card-i:${i%16}"><div class="lv-cardtop"><span class="lv-role">${x.pos==='Forward'?'مهاجم':x.pos==='Midfielder'?'هافبک':x.pos==='Defender'?'مدافع':'دروازه‌بان'}</span><div class="lv-avatar"><span>${safe(x.initial)}</span><img data-player-image="${x.id}" alt="عکس ${safe(x.fa)}" hidden loading="lazy" decoding="async"></div></div><div class="lv-cardbody"><h3 class="lv-name">${safe(x.fa)}</h3><div class="lv-name-en">${safe(x.en)}</div><div class="lv-meta"><span>${safe(x.country)}</span><span>متولد ${x.year}</span></div><p>${safe(x.desc)}</p><button class="lv-detail" data-player="${x.id}">مشاهده پرونده ↗</button></div></article>`).join(''):'<div class="lv-empty">موردی پیدا نشد؛ عبارت دیگری را امتحان کن.</div>';observeLegendImages()}
 function drawTimeline(){
