@@ -856,3 +856,7 @@ img{ image-rendering:auto }
   #lf-standings .lf-standings-team{font-size:9px}
   #lf-standings .lf-standings-team img{width:15px;height:15px;flex-basis:15px}
 }
+
+
+/* Verified player portraits in the legends bank */
+.legend-avatar{overflow:hidden;position:relative}.legend-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:inherit}
