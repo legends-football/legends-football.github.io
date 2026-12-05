@@ -20,3 +20,5 @@ const aliases=readMap('aliases'),stadiums=readMap('STADIUM'),capacities=readMap(
 const missingStadium=[],missingCapacity=[];for(const team of allTeams){const canonical=aliases[team.name]||team.name;if(!stadiums[canonical]&&!stadiums[team.name])missingStadium.push(team.name);if(!capacities[canonical]&&!capacities[team.name])missingCapacity.push(team.name)}
 let h2h={http:0,count:0};try{const r=await fetch(endpoint+'?type=h2h&teamId=65&opponentId=66',{headers:{apikey:key,Authorization:'Bearer '+key,Accept:'application/json'},signal:AbortSignal.timeout(30000)});const d=await r.json();h2h={http:r.status,count:Array.isArray(d.matches)?d.matches.length:0,error:d.error||null}}catch(error){h2h={error:String(error?.message||error)}}
 console.log(JSON.stringify({season:'2026/27',results,total,expectedTotal:96,complete:total===96&&Object.entries(expected).every(([k,n])=>results[k]?.count===n),stadiumMapped:allTeams.length-missingStadium.length,capacityMapped:allTeams.length-missingCapacity.length,missingStadium,missingCapacity,h2h},null,2));
+
+// H2H smoke test refreshed for latest backend deployment.
