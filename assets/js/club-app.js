@@ -93,14 +93,14 @@ function renderTrophyVault(){
  const sort=document.getElementById('trophySort')?.value||'ucl';
  const category=document.getElementById('trophyCategory')?.value||'all';
  const honour=c=>{const d=(window.LEGENDS_DOSSIER_DATA||[]).find(x=>Number(x.id)===Number(c.id))||{},h={...(CLUB_HONOURS[c.id]||{}),...(d.honours||{})};if(d.dataStatus==='pending-source-audit')h.auditStatus='not-audited';else if(String(d.dataStatus||'').startsWith('mixed'))h.auditStatus='partial';return h};
- const totalOf=h=>['league','cup','leagueCup','ucl','europe','superCup','clubWorldCup','intercontinentalCup','domesticLeagueCup','regional','otherDomestic'].reduce((n,k)=>n+(Number(h[k])||0),0);
+ const totalOf=h=>h.auditStatus==='not-audited'?0:['league','cup','leagueCup','ucl','europe','superCup','clubWorldCup','intercontinentalCup','domesticLeagueCup','regional','otherDomestic'].reduce((n,k)=>n+(Number(h[k])||0),0);
  const filtered=CLUBS.filter(c=>{
   const h=honour(c), matchesText=!query||[c.fa,c.en,c.country,c.league].some(v=>String(v||'').toLocaleLowerCase().includes(query));
-  return matchesText&&(category==='all'||Number(h[category])>0);
+  return matchesText&&(category==='all'||(h.auditStatus!=='not-audited'&&Number(h[category])>0));
  });
  const sorted=filtered.slice().sort((a,b)=>{
   if(sort==='name')return a.fa.localeCompare(b.fa,'fa');
-  const ah=honour(a),bh=honour(b),av=sort==='total'?totalOf(ah):Number(ah[sort])||0,bv=sort==='total'?totalOf(bh):Number(bh[sort])||0;
+  const ah=honour(a),bh=honour(b),av=ah.auditStatus==='not-audited'?0:sort==='total'?totalOf(ah):Number(ah[sort])||0,bv=bh.auditStatus==='not-audited'?0:sort==='total'?totalOf(bh):Number(bh[sort])||0;
   return bv-av||totalOf(bh)-totalOf(ah)||a.fa.localeCompare(b.fa,'fa');
  });
  const totalKeys=['league','cup','leagueCup','ucl','europe','superCup','clubWorldCup','intercontinentalCup','domesticLeagueCup','regional','otherDomestic'];const allTotals=CLUBS.reduce((acc,c)=>{const h=honour(c);if(h.auditStatus!=='not-audited')for(const k of totalKeys)acc[k]+=Number(h[k])||0;return acc;},Object.fromEntries(totalKeys.map(k=>[k,0])));
