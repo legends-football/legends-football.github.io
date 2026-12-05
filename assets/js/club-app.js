@@ -122,20 +122,34 @@ function renderTrophyVault(){
 }
 
 const LEGEND_PORTRAIT_CACHE=new Map();
+const LEGEND_WIKI_TITLES={
+ 'کریستیانو رونالدو':'Cristiano Ronaldo',
+ 'رونالدو نازاریو':'Ronaldo (Brazilian footballer)',
+ 'لیونل مسی':'Lionel Messi','لیونل مسى':'Lionel Messi',
+ 'پله':'Pelé','دیگو مارادونا':'Diego Maradona','زین‌الدین زیدان':'Zinedine Zidane',
+ 'رونالدینیو':'Ronaldinho','یوهان کرایف':'Johan Cruyff','فرانتس بکن‌باوئر':'Franz Beckenbauer',
+ 'پائولو مالدینی':'Paolo Maldini','آندرس اینیستا':'Andrés Iniesta','ژاوی هرناندز':'Xavi',
+ 'آلفردو دی‌استفانو':'Alfredo Di Stéfano','رائول':'Raúl González',
+ 'لوکا مودریچ':'Luka Modrić','کریم بنزما':'Karim Benzema','گرت بیل':'Gareth Bale'
+};
+function legendWikiTitle(name){const value=String(name||'').trim();return LEGEND_WIKI_TITLES[value]||value}
 async function loadLegendPortraits(){
- const nodes=[...document.querySelectorAll('#modalContent [data-legend-name]')];
+ const nodes=[...document.querySelectorAll('#modalContent [data-legend-name],#legendGrid [data-portrait-name]')];
  await Promise.all(nodes.map(async node=>{
-  const name=(node.getAttribute('data-legend-name')||'').trim();if(!name)return;
+  const name=(node.getAttribute('data-legend-name')||node.getAttribute('data-portrait-name')||'').trim();if(!name)return;
   try{
-   let src=LEGEND_PORTRAIT_CACHE.get(name);
+   const title=legendWikiTitle(name);
+   let src=LEGEND_PORTRAIT_CACHE.get(title);
    if(src===undefined){
-    const search=async(lang)=>{const u='https://'+lang+'.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(name)+'&gsrlimit=3&prop=pageimages&piprop=thumbnail&pithumbsize=240&format=json&origin=*';const r=await fetch(u,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('wiki');const d=await r.json();return Object.values(d?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||''};
-    src=await search('fa');if(!src)src=await search('en');
-    if(!src){const u='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(name)+'&language=fa&uselang=fa&format=json&origin=*';const r=await fetch(u,{headers:{Accept:'application/json'}});if(r.ok){const d=await r.json();const entity=d.search?.[0]?.id;if(entity){const er=await fetch('https://www.wikidata.org/wiki/Special:EntityData/'+entity+'.json');if(er.ok){const e=await er.json();const file=e.entities?.[entity]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;if(file)src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file).replace(/%20/g,'_')+'?width=240'}}}}
-    LEGEND_PORTRAIT_CACHE.set(name,src||'');
+    const u='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(title)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
+    const r=await fetch(u,{headers:{Accept:'application/json'}});
+    if(!r.ok)throw new Error('portrait source unavailable');
+    const d=await r.json();
+    src=Object.values(d?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+    LEGEND_PORTRAIT_CACHE.set(title,src);
    }
    if(src){const img=node.querySelector('img');if(img){img.src=src;img.hidden=false;img.onerror=()=>{img.hidden=true}}}
-  }catch(e){/* Keep the legend name visible if a public portrait cannot be verified. */}
+  }catch(e){/* Keep initials/name visible if no verified portrait is available. */}
  }));
 }
 window.loadLegendPortraits=loadLegendPortraits;
@@ -207,7 +221,7 @@ function renderPlayerTrophyCompare(){
  return `<article class="player-trophy-card"><h4>${esc(p.fa)}</h4><div class="player-club-total">${total} عنوان شاخص ثبت‌شده در این آرشیو</div>${data.clubs.map(c=>`<div class="player-club-honours"><b>${esc(c.name)} <span class="honour-count">${c.count} جام</span></b><p>${c.titles.map(esc).join(' · ')}</p></div>`).join('')}</article>`};
  out.innerHTML=renderOne($('#playerCompareA').value)+renderOne($('#playerCompareB').value);
 }
-function renderPlayers(){$('#legendGrid').innerHTML=PLAYERS.map((p,i)=>`<article class="legend-card"><div class="legend-top"><span>ICON / ${String(i+1).padStart(2,'0')}</span><div class="legend-avatar">${esc(p.en.split(' ').map(w=>w[0]).slice(0,2).join(''))}</div></div><h3>${esc(p.fa)}</h3><div class="en">${esc(p.en)}</div><p>${esc(p.country)} · ${esc(p.position)}</p><p>${esc(p.style)}</p><p style="margin-top:9px;color:var(--gold)">${esc(p.clubs)}</p></article>`).join('')}
+function renderPlayers(){$('#legendGrid').innerHTML=PLAYERS.map((p,i)=>`<article class="legend-card"><div class="legend-top"><span>ICON / ${String(i+1).padStart(2,'0')}</span><div class="legend-avatar"><span>${esc(p.en.split(' ').map(w=>w[0]).slice(0,2).join(''))}</span><img data-portrait-name="${esc(p.en)}" alt="عکس ${esc(p.fa)}" hidden loading="lazy" decoding="async"></div></div><h3>${esc(p.fa)}</h3><div class="en">${esc(p.en)}</div><p>${esc(p.country)} · ${esc(p.position)}</p><p>${esc(p.style)}</p><p style="margin-top:9px;color:var(--gold)">${esc(p.clubs)}</p></article>`).join('');loadLegendPortraits()}
 function renderTimeline(){const q=$('#timelineFilter').value;const list=TIMELINE.filter(t=>!q||(q==='1800'?Number(t.year)<1900:q==='1900'?Number(t.year)>=1900&&Number(t.year)<2000:Number(t.year)>=2000));$('#timelineGrid').innerHTML=list.map(t=>`<article class="timeline-card"><div class="timeline-year">${esc(t.year)}</div><h3>${esc(t.title)}</h3><p>${esc(t.desc)}</p></article>`).join('')}
 function closeIfBackdrop(e){if(e.target===$('#modalBackdrop'))closeModal()}
 function resetFilters(){$('#clubSearch').value='';$('#leagueFilter').value='';$('#countryFilter').value='';favoriteOnly=false;$('#favOnly').classList.remove('active');visibleCount=20;renderClubs()}
