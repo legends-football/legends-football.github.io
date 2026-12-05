@@ -193,19 +193,40 @@ const STADIUM_IMAGE_CACHE=new Map();
 async function loadStadiumPhoto(club){
  const wrap=document.querySelector('#modalContent [data-stadium-feature]');if(!wrap)return;
  const img=wrap.querySelector('[data-stadium-photo]'),caption=wrap.querySelector('[data-stadium-caption]');if(!img)return;
- const key=(club.stadium||'')+' '+club.en;
+ const stadium=String(club.stadium||'').trim(),name=String(club.en||'').trim();
+ const key=stadium+' '+name;
+ const setCaption=(text)=>{if(document.querySelector('#modalContent [data-stadium-photo]')===img)caption.textContent=text};
  try{
   let src=STADIUM_IMAGE_CACHE.get(key);
   if(src===undefined){
-   const q='https://en.wikipedia.org/w/api.php?action=query&generator=search&gsrsearch='+encodeURIComponent(key)+'&gsrlimit=5&prop=pageimages&piprop=thumbnail&pithumbsize=900&format=json&origin=*';
-   const r=await fetch(q,{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('stadium image search failed');
-   const d=await r.json(),pages=Object.values(d?.query?.pages||{});
-   const page=pages.find(p=>p.thumbnail?.source&&/stadium|arena|ground/i.test(p.title||''))||pages.find(p=>p.thumbnail?.source);
-   src=page?.thumbnail?.source||'';STADIUM_IMAGE_CACHE.set(key,src);
+   const queries=[
+    [stadium,name,'football stadium'],
+    [name,'stadium football ground'],
+    [stadium,'football ground']
+   ].map(parts=>parts.filter(Boolean).join(' '));
+   src='';
+   for(const query of queries){
+    // Search Wikimedia Commons directly for reusable stadium photography;
+    // unlike a club crest or a generic article thumbnail, this prioritizes stadium files.
+    const endpoint='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrsearch='+encodeURIComponent(query)+'&gsrlimit=8&prop=imageinfo&iiprop=url&iiurlwidth=1100&format=json&origin=*';
+    const response=await fetch(endpoint,{headers:{Accept:'application/json'}});
+    if(!response.ok)continue;
+    const json=await response.json(),pages=Object.values(json?.query?.pages||{});
+    const ranked=pages.map(page=>({title:String(page.title||''),url:page.imageinfo?.[0]?.thumburl||page.imageinfo?.[0]?.url||''}))
+      .filter(x=>x.url&&/stadium|arena|ground|football|soccer/i.test(x.title))
+      .sort((a,b)=>{
+       const score=x=>(x.title.toLowerCase().includes(stadium.toLowerCase())?4:0)+(x.title.toLowerCase().includes(name.toLowerCase())?3:0)+(/stadium|arena|ground/i.test(x.title)?2:0);
+       return score(b)-score(a);
+      });
+    if(ranked.length){src=ranked[0].url;break}
+   }
+   STADIUM_IMAGE_CACHE.set(key,src);
   }
-  if(src&&document.querySelector('#modalContent [data-stadium-photo]')===img){img.src=src;img.hidden=false;caption.textContent='تصویر مرجع ورزشگاه؛ منبع تصویر: دانشنامه ویکی‌پدیا.';img.onerror=()=>{img.hidden=true;caption.textContent='تصویر قابل‌تأییدی برای این ورزشگاه پیدا نشد.'}}
-  else caption.textContent='تصویر قابل‌تأییدی برای این ورزشگاه پیدا نشد.';
- }catch(e){caption.textContent='دریافت تصویر ورزشگاه در حال حاضر ممکن نشد.'}
+  if(src&&document.querySelector('#modalContent [data-stadium-photo]')===img){
+   img.hidden=false;img.src=src;caption.textContent='تصویر ورزشگاه از Wikimedia Commons؛ عنوان و منبع تصویر با کلیک روی تصویر قابل بررسی است.';
+   img.onerror=()=>{img.hidden=true;setCaption('تصویر ورزشگاه از منبع فعلی بارگذاری نشد؛ پرونده و نام ورزشگاه همچنان ثبت است.')};
+  }else{img.hidden=true;setCaption('برای این ورزشگاه هنوز تصویر قابل‌تطبیقی در جست‌وجوی منابع تصویری پیدا نشد.')}
+ }catch(error){img.hidden=true;setCaption('اتصال به منبع تصویر در این لحظه ممکن نشد؛ بعداً دوباره امتحان کن.')}
 }
 function openClub(id){const c=CLUBS.find(x=>x.id===id);if(!c)return;activeClub=c;const dossierRecord=resolveClubDossier(c),h=mergedClubHonours(c,dossierRecord);const dataNotice='';const safeSourceUrl=value=>{try{const u=new URL(String(value||''));return ['https:','http:'].includes(u.protocol)?u.href:''}catch{return ''}};const sourceRows=[...(Array.isArray(c.adminSources)?c.adminSources:[]),...(Array.isArray(dossierRecord.honoursSources)?dossierRecord.honoursSources:[])];const sourcesHtml=sourceRows.length?'<section class="club-dossier-block"><div class="dossier-kicker">SOURCES & VERIFICATION</div><h3>منابع و راستی‌آزمایی</h3><div class="dossier-sources">'+sourceRows.map(source=>{const href=safeSourceUrl(source?.url);return '<article class="dossier-source"><strong>'+esc(source?.title||source?.name||'منبع')+'</strong>'+(source?.description?'<p>'+esc(source.description)+'</p>':'')+(href?'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">مشاهده منبع ↗</a>':'')+'</article>'}).join('')+'</div></section>':'';$('#modalContent').innerHTML=`<div class="modal-hero enhanced-modal-hero" style="--club-accent:${c.c1}">${imgTag(c,'')}<div><div class="section-kicker">${esc(COUNTRY_FA[c.country]||c.country)} · LEGENDS CLUB DOSSIER</div><h2>${esc(c.fa)}</h2><p class="section-sub">${esc(LEAGUE_FA[c.league]||c.league)} · پرونده LG-${String(c.id).padStart(3,'0')}</p><div class="club-era-chip">✦ ${esc(h.era)}</div><button class="btn small" onclick="toggleFavorite(${c.id});openClub(${c.id})">${favorites.has(c.id)?'♥ ذخیره‌شده':'♡ افزودن به علاقه‌مندی‌ها'}</button></div></div><div class="modal-body">${dataNotice}<section class="club-dossier-block stadium-feature" data-stadium-feature><div class="dossier-kicker">HOME GROUND</div><div class="stadium-feature-grid"><img data-stadium-photo alt="نمای ورزشگاه خانگی" hidden loading="lazy" decoding="async"><div><h3>${esc(c.stadium||"ورزشگاه خانگی")}</h3><p data-stadium-caption>در حال جست‌وجوی تصویر ورزشگاه…</p><p class="stadium-capacity" data-stadium-capacity>ظرفیت: ${c.stadiumCapacity?Number(c.stadiumCapacity).toLocaleString("fa-IR")+" نفر":"در انتظار منبع معتبر"}</p>${c.stadiumCapacitySource?`<a href="${esc(c.stadiumCapacitySource)}" target="_blank" rel="noopener noreferrer">منبع ظرفیت ورزشگاه ↗</a>`:""}</div></div></section><div class="detail-grid"><div class="detail"><small>سال تأسیس / ریشه باشگاه</small><strong>${c.year}</strong></div><div class="detail"><small>کشور</small><strong>${esc(c.country)}</strong></div><div class="detail"><small>لیگ / دسته ثبت‌شده</small><strong>${esc(c.league)}</strong></div><div class="detail"><small>ورزشگاه</small><strong>${esc(c.stadium)}</strong></div><div class="detail"><small>شناسه آرشیو</small><strong>LG-${String(c.id).padStart(3,'0')}</strong></div><div class="detail"><small>میراث باشگاه</small><strong>تاریخ · هویت · افتخار</strong></div></div><section class="club-dossier-block"><div class="dossier-kicker">CLUB IDENTITY / DNA</div><h3>هویت و سبک باشگاه</h3><p>${esc(h.identity)}</p><p>${esc(c.description)}</p></section><section class="club-dossier-block"><div class="dossier-head"><div><div class="dossier-kicker">THE TROPHY CABINET</div><h3>ویترین افتخارات</h3></div><span class="dossier-mini-badge">جام‌های منتخب</span></div><div class="honour-grid">${trophyTiles(c)}</div><p class="honour-disclaimer">پوشش داده‌ها ترکیبی است: بعضی اعداد مهم فصل ۲۰۲۵–۲۶ با منابع رسمی باشگاه‌ها بررسی شده‌اند، اما تمام تاریخچهٔ باشگاه‌ها هنوز منبع‌به‌منبع ممیزی نشده است. سوپرجام‌ها، جام‌های منطقه‌ای، قهرمانی‌های دسته‌های پایین‌تر و جام‌های بین‌قاره‌ای ممکن است در دسته‌های جدا باشند؛ جمع ستون‌ها را با تعداد کل جام‌های رسمی باشگاه یکی نگیرید.</p></section><section class="club-dossier-block"><div class="dossier-kicker">GOLDEN GENERATIONS</div><h3>دوران‌های ماندگار</h3><div class="era-card"><span class="era-symbol">✦</span><div><strong>${esc(h.era)}</strong><p>این دوره به‌عنوان یکی از فصل‌های مهم روایت تاریخی باشگاه در آرشیو ثبت شده است.</p></div></div></section><section class="club-dossier-block"><div class="dossier-kicker">CLUB LEGENDS</div><h3>چهره‌های شاخص باشگاه</h3><div class="legend-name-cloud">${h.legends? h.legends.split('، ').map(n=>`<span class="legend-chip" data-legend-name="${esc(n)}"><img alt="" hidden loading="lazy" decoding="async" style="width:38px;height:38px;object-fit:cover;border-radius:50%;vertical-align:middle;margin-left:8px"><span>${esc(n)}</span></span>`).join('') : '<p class="club-form-empty">فهرست اسطوره‌های این باشگاه هنوز منبع‌به‌منبع تأیید نشده است.</p>'}</div></section>${sourcesHtml}<div class="modal-action-row"><button class="btn primary" onclick="setCompare(${c.id},'compareA');closeModal();$('#compare').scrollIntoView({behavior:'smooth'})">مقایسه به‌عنوان تیم اول</button><button class="btn" onclick="setCompare(${c.id},'compareB');closeModal();$('#compare').scrollIntoView({behavior:'smooth'})">مقایسه به‌عنوان تیم دوم</button><button class="btn" onclick="closeModal();document.getElementById('trophy-vault').scrollIntoView({behavior:'smooth'})">مشاهده موزه جام‌ها ↗</button></div></div>`;$('#modalBackdrop').classList.add('open');document.body.style.overflow='hidden';loadLegendPortraits();loadStadiumPhoto(c);loadClubForm(c)}
 function openClubByEn(en){const club=clubByEn(en);if(club)openClub(club.id)}
