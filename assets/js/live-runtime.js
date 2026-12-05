@@ -225,7 +225,7 @@
  const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/live-football',anon='sb_publishable_Zo5EYx1Yl5wMGc1GWcQBBA_I-lF9ZDR';
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),fa=v=>String(v??'—').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
  const input=$('lftf-team-id'),search=$('lftf-team-search'),results=$('lftf-results'),status=$('lftf-status'),updated=$('lftf-updated'),button=$('lftf-refresh');if(!input||!results||!button)return;
- const clubs=Array.isArray(window.LEGENDS_CLUBS)?window.LEGENDS_CLUBS:[],stat=$('statClubs');if(stat)stat.textContent=String(clubs.length);
+ const clubs=Array.isArray(window.LEGENDS_CLUBS_DATA)?window.LEGENDS_CLUBS_DATA:(Array.isArray(window.LEGENDS_CLUBS)?window.LEGENDS_CLUBS:[]),stat=$('statClubs');if(stat)stat.textContent=String(clubs.length);
  const providerId=c=>Number(c.apiId||String(c.crest||'').match(new RegExp('/([0-9]+)[.]png'))?.[1]||0);
  const ordered=[...clubs].sort((a,b)=>String(a.fa).localeCompare(String(b.fa),'fa'));
  const normalizeSearch=v=>String(v||'').normalize('NFKC').toLocaleLowerCase().replace(/[يى]/g,'ی').replace(/ك/g,'ک').replace(/[ۀة]/g,'ه').replace(/[أإآ]/g,'ا').replace(/[ـًٌٍَُِّْ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
