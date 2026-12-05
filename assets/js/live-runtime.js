@@ -195,6 +195,7 @@
  const tehranDate=v=>{if(!v)return 'زمان نامشخص';const d=new Date(v);if(Number.isNaN(d.getTime()))return 'زمان نامشخص';return new Intl.DateTimeFormat('fa-IR',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(d)+' · تهران'};
  const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];
  const finishedStates=['FINISHED','AWARDED'];
+ const competitionFa={'Premier League':'لیگ برتر انگلیس','La Liga':'لالیگا','Bundesliga':'بوندس‌لیگا','Serie A':'سری آ','Ligue 1':'لیگ ۱ فرانسه','UEFA Champions League':'لیگ قهرمانان اروپا','UEFA Europa League':'لیگ اروپا','UEFA Conference League':'لیگ کنفرانس اروپا'};
  const RESULT_VISIBLE_MS=24*60*60*1000;
  // Finished results expire 24 hours after the provider's final/result update; use kickoff only as a fallback.
  const resultTimestamp=m=>Date.parse(m?.lastUpdated||m?.utcDate||'');
