@@ -130,7 +130,30 @@ legends.push(
 {id:30,fa:'کیلیان امباپه',en:'Kylian Mbappé',country:'فرانسه',club:'موناکو / پاری‌سن‌ژرمن / رئال مادرید',pos:'Forward',era:'current',year:1998,initial:'KM',desc:'مهاجم سرعتی و گل‌زن که در نوجوانی به قهرمانی جهان رسید و به یکی از چهره‌های شاخص نسل جدید تبدیل شد.',highlights:['قهرمان جام جهانی ۲۰۱۸','هت‌تریک در فینال جام جهانی ۲۰۲۲','قهرمانی‌های متعدد داخلی فرانسه'],style:'فرانسه • مهاجم / وینگر'}
 );
 let pos='all';const $=id=>document.getElementById(id);const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function drawLegends(){const q=$('lv-search').value.trim().toLowerCase(),era=$('lv-era').value,sort=$('lv-sort').value;let arr=legends.filter(x=>(pos==='all'||x.pos===pos)&&(era==='all'||x.era===era)&&[x.fa,x.en,x.country,x.club,x.desc].join(' ').toLowerCase().includes(q));if(sort==='name')arr.sort((a,b)=>a.fa.localeCompare(b.fa,'fa'));if(sort==='year')arr.sort((a,b)=>a.year-b.year);$('lv-count').textContent=arr.length;$('lv-grid').innerHTML=arr.length?arr.map((x,i)=>`<article class="lv-card" style="--card-i:${i%16}"><div class="lv-cardtop"><span class="lv-role">${x.pos==='Forward'?'مهاجم':x.pos==='Midfielder'?'هافبک':x.pos==='Defender'?'مدافع':'دروازه‌بان'}</span><div class="lv-avatar">${safe(x.initial)}</div></div><div class="lv-cardbody"><h3 class="lv-name">${safe(x.fa)}</h3><div class="lv-name-en">${safe(x.en)}</div><div class="lv-meta"><span>${safe(x.country)}</span><span>متولد ${x.year}</span></div><p>${safe(x.desc)}</p><button class="lv-detail" data-player="${x.id}">مشاهده پرونده ↗</button></div></article>`).join(''):'<div class="lv-empty">موردی پیدا نشد؛ عبارت دیگری را امتحان کن.</div>';}
+const legendImageCache=new Map(),legendImagePending=new Set();
+const legendWikiTitle=x=>x.en==='Cristiano Ronaldo'?'Cristiano Ronaldo':x.en==='Ronaldo Nazário'?'Ronaldo (Brazilian footballer)':x.en;
+async function loadLegendCardImage(img){
+ const x=legends.find(p=>p.id===Number(img.dataset.playerImage));if(!x)return;
+ const key=legendWikiTitle(x);if(legendImageCache.has(key)){const src=legendImageCache.get(key);if(src){img.src=src;img.hidden=false}return}
+ if(legendImagePending.has(key))return;legendImagePending.add(key);
+ try{
+  const url='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(key)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
+  const response=await fetch(url,{headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error('portrait request failed');
+  const data=await response.json();const src=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+  legendImageCache.set(key,src);if(src&&img.isConnected){img.src=src;img.hidden=false}
+ }catch(e){legendImageCache.set(key,'')}
+ finally{legendImagePending.delete(key)}
+}
+let legendImageObserver=null;
+function observeLegendImages(){
+ const imgs=[...$('lv-grid').querySelectorAll('[data-player-image]')];
+ if('IntersectionObserver' in window){
+  if(!legendImageObserver)legendImageObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{if(entry.isIntersecting){legendImageObserver.unobserve(entry.target);loadLegendCardImage(entry.target)}}),{rootMargin:'180px'});
+  imgs.forEach(img=>legendImageObserver.observe(img));
+ }else imgs.forEach(img=>loadLegendCardImage(img));
+}
+function drawLegends(){const q=$('lv-search').value.trim().toLowerCase(),era=$('lv-era').value,sort=$('lv-sort').value;let arr=legends.filter(x=>(pos==='all'||x.pos===pos)&&(era==='all'||x.era===era)&&[x.fa,x.en,x.country,x.club,x.desc].join(' ').toLowerCase().includes(q));if(sort==='name')arr.sort((a,b)=>a.fa.localeCompare(b.fa,'fa'));if(sort==='year')arr.sort((a,b)=>a.year-b.year);$('lv-count').textContent=arr.length;$('lv-grid').innerHTML=arr.length?arr.map((x,i)=>`<article class="lv-card" style="--card-i:${i%16}"><div class="lv-cardtop"><span class="lv-role">${x.pos==='Forward'?'مهاجم':x.pos==='Midfielder'?'هافبک':x.pos==='Defender'?'مدافع':'دروازه‌بان'}</span><div class="lv-avatar"><span>${safe(x.initial)}</span><img data-player-image="${x.id}" alt="عکس ${safe(x.fa)}" hidden loading="lazy" decoding="async"></div></div><div class="lv-cardbody"><h3 class="lv-name">${safe(x.fa)}</h3><div class="lv-name-en">${safe(x.en)}</div><div class="lv-meta"><span>${safe(x.country)}</span><span>متولد ${x.year}</span></div><p>${safe(x.desc)}</p><button class="lv-detail" data-player="${x.id}">مشاهده پرونده ↗</button></div></article>`).join(''):'<div class="lv-empty">موردی پیدا نشد؛ عبارت دیگری را امتحان کن.</div>';observeLegendImages()}
 function drawTimeline(){
  const q=$('tl-search').value.trim().toLowerCase(),cat=$('tl-category').value,period=$('tl-period')?.value||'all',order=$('tl-order').value;
  let arr=events.filter(e=>{const y=Number(e.y);const inPeriod=period==='all'||(period==='early'&&y<1900)||(period==='1900'&&y>=1900&&y<1950)||(period==='1950'&&y>=1950&&y<1990)||(period==='1990'&&y>=1990&&y<2010)||(period==='2010'&&y>=2010);return (cat==='all'||e.cat===cat)&&inPeriod&&[e.y,e.title,e.desc,e.detail,e.impact,e.cat].join(' ').toLowerCase().includes(q)});
