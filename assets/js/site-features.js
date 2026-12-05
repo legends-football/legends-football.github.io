@@ -130,20 +130,25 @@ legends.push(
 {id:30,fa:'کیلیان امباپه',en:'Kylian Mbappé',country:'فرانسه',club:'موناکو / پاری‌سن‌ژرمن / رئال مادرید',pos:'Forward',era:'current',year:1998,initial:'KM',desc:'مهاجم سرعتی و گل‌زن که در نوجوانی به قهرمانی جهان رسید و به یکی از چهره‌های شاخص نسل جدید تبدیل شد.',highlights:['قهرمان جام جهانی ۲۰۱۸','هت‌تریک در فینال جام جهانی ۲۰۲۲','قهرمانی‌های متعدد داخلی فرانسه'],style:'فرانسه • مهاجم / وینگر'}
 );
 let pos='all';const $=id=>document.getElementById(id);const safe=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const legendImageCache=new Map(),legendImagePending=new Set();
+const legendImageCache=new Map(),legendImagePending=new Map();
 const legendWikiTitle=x=>x.en==='Cristiano Ronaldo'?'Cristiano Ronaldo':x.en==='Ronaldo Nazário'?'Ronaldo (Brazilian footballer)':x.en;
 async function loadLegendCardImage(img){
  const x=legends.find(p=>p.id===Number(img.dataset.playerImage));if(!x)return;
- const key=legendWikiTitle(x);if(legendImageCache.has(key)){const src=legendImageCache.get(key);if(src){img.src=src;img.hidden=false}return}
- if(legendImagePending.has(key))return;legendImagePending.add(key);
- try{
-  const url='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(key)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
-  const response=await fetch(url,{headers:{Accept:'application/json'}});
-  if(!response.ok)throw new Error('portrait request failed');
-  const data=await response.json();const src=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
-  legendImageCache.set(key,src);if(src&&img.isConnected){img.src=src;img.hidden=false}
- }catch(e){legendImageCache.set(key,'')}
- finally{legendImagePending.delete(key)}
+ const key=legendWikiTitle(x);let src=legendImageCache.get(key);
+ if(src===undefined){
+  let request=legendImagePending.get(key);
+  if(!request){
+   request=(async()=>{try{
+    const url='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(key)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
+    const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('portrait request failed');
+    const data=await response.json();const found=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+    legendImageCache.set(key,found);return found;
+   }catch(e){legendImageCache.set(key,'');return ''}finally{legendImagePending.delete(key)}})();
+   legendImagePending.set(key,request);
+  }
+  src=await request;
+ }
+ if(src&&img.isConnected){img.src=src;img.hidden=false}
 }
 let legendImageObserver=null;
 function observeLegendImages(){
