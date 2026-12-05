@@ -141,7 +141,18 @@ async function loadLegendCardImage(img){
    request=(async()=>{try{
     const url='https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(key)+'&redirects=1&prop=pageimages&piprop=thumbnail&pithumbsize=480&format=json&origin=*';
     const response=await fetch(url,{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('portrait request failed');
-    const data=await response.json();const found=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+    const data=await response.json();let found=Object.values(data?.query?.pages||{}).map(p=>p.thumbnail?.source).find(Boolean)||'';
+    if(!found){
+     const lookup='https://www.wikidata.org/w/api.php?action=wbsearchentities&search='+encodeURIComponent(x.en)+'&language=en&uselang=en&type=item&limit=5&format=json&origin=*';
+     const wr=await fetch(lookup,{headers:{Accept:'application/json'}});
+     if(wr.ok){
+      const wd=await wr.json();const candidate=(wd.search||[]).find(item=>/footballer|football player|football manager/i.test(item.description||''));
+      if(candidate?.id){
+       const er=await fetch('https://www.wikidata.org/wiki/Special:EntityData/'+candidate.id+'.json');
+       if(er.ok){const entity=await er.json();const file=entity.entities?.[candidate.id]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;if(file)found='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(file).replace(/%20/g,'_')+'?width=480'}
+      }
+     }
+    }
     legendImageCache.set(key,found);return found;
    }catch(e){legendImageCache.set(key,'');return ''}finally{legendImagePending.delete(key)}})();
    legendImagePending.set(key,request);
