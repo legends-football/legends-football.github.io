@@ -76,13 +76,18 @@ for (const [label, source] of [['account favorites', accountJs], ['club favorite
 const wikipediaFunctionPath = resolve(root, 'supabase/functions/club-wikipedia/index.ts');
 if (!existsSync(wikipediaFunctionPath)) throw new Error('Wikipedia club dossier Edge Function source is missing');
 const wikipediaFunction = readFileSync(wikipediaFunctionPath, 'utf8');
-for (const token of ['man-city', 'real-madrid', 'barcelona', 'Api-User-Agent', 'honoursSection', 'football_cache']) {
+for (const token of ['Api-User-Agent', 'honoursSection', 'football_cache', 'const CLUBS:', 'wiki:v2:']) {
   if (!wikipediaFunction.includes(token)) throw new Error('Wikipedia integration is missing required behavior: ' + token);
 }
-for (const token of ['WIKIPEDIA_CLUB_KEYS', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
+const activeClubIds = new Set(clubs.map(c => String(c.id)));
+for (const id of activeClubIds) {
+  if (!wikipediaFunction.includes('"' + id + '": { enTitle:')) throw new Error('Wikipedia source map is missing active club id: ' + id);
+}
+if (activeClubIds.size !== 72) throw new Error('Expected 72 active clubs in the archive; found ' + activeClubIds.size);
+for (const token of ['WIKIPEDIA_CLUB_KEYS=Object.fromEntries(CLUBS.map', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
   if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=43')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=44')) {
   throw new Error('Club dossier script cache-bust version was not updated');
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
