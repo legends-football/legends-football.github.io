@@ -1,4 +1,4 @@
-// LEGENDS PRO — Wikipedia article proxy for club dossiers (pilot: 3 clubs).
+// LEGENDS PRO — Wikipedia article proxy for every active club in the five-league archive.
 // Wikimedia content is cached for 12 hours and displayed with page/revision/license attribution.
 const SUPABASE_URL = "https://mrkcarjkwmioljvdsbpl.supabase.co";
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") || "";
@@ -9,10 +9,79 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
   "Vary": "Origin",
 };
-const PILOT_CLUBS: Record<string, { enTitle: string; faQuery: string }> = {
-  "man-city": { enTitle: "Manchester City F.C.", faQuery: "منچستر سیتی" },
-  "real-madrid": { enTitle: "Real Madrid CF", faQuery: "رئال مادرید" },
-  "barcelona": { enTitle: "FC Barcelona", faQuery: "باشگاه فوتبال بارسلونا" },
+const CLUBS: Record<string, { enTitle: string; faQuery: string }> = {
+  "4": { enTitle: "Arsenal FC", faQuery: "آرسنال" },
+  "8": { enTitle: "Aston Villa FC", faQuery: "استون ویلا" },
+  "5": { enTitle: "Chelsea FC", faQuery: "چلسی" },
+  "78": { enTitle: "Coventry City FC", faQuery: "کاونتری سیتی" },
+  "15": { enTitle: "Crystal Palace FC", faQuery: "کریستال پالاس" },
+  "9": { enTitle: "Everton FC", faQuery: "اورتون" },
+  "16": { enTitle: "Fulham FC", faQuery: "فولهام" },
+  "80": { enTitle: "Ipswich Town FC", faQuery: "ایپسویچ تاون" },
+  "66": { enTitle: "Leeds United FC", faQuery: "لیدز یونایتد" },
+  "3": { enTitle: "Liverpool FC", faQuery: "لیورپول" },
+  "1": { enTitle: "Manchester City FC", faQuery: "منچسترسیتی" },
+  "2": { enTitle: "Manchester United FC", faQuery: "منچستریونایتد" },
+  "7": { enTitle: "Newcastle United FC", faQuery: "نیوکاسل" },
+  "14": { enTitle: "Nottingham Forest FC", faQuery: "ناتینگهام فارست" },
+  "67": { enTitle: "Sunderland AFC", faQuery: "ساندرلند" },
+  "6": { enTitle: "Tottenham Hotspur FC", faQuery: "تاتنهام" },
+  "23": { enTitle: "Athletic Club", faQuery: "اتلتیک بیلبائو" },
+  "19": { enTitle: "Club Atlético de Madrid", faQuery: "اتلتیکو مادرید" },
+  "81": { enTitle: "Deportivo Alavés", faQuery: "آلاوس" },
+  "18": { enTitle: "FC Barcelona", faQuery: "بارسلونا" },
+  "85": { enTitle: "Málaga CF", faQuery: "مالاگا" },
+  "87": { enTitle: "RC Celta de Vigo", faQuery: "سلتاویگو" },
+  "88": { enTitle: "RC Deportivo La Coruña", faQuery: "دپورتیوو لاکرونیا" },
+  "70": { enTitle: "RCD Espanyol de Barcelona", faQuery: "اسپانیول" },
+  "25": { enTitle: "Real Betis Balompié", faQuery: "رئال بتیس" },
+  "17": { enTitle: "Real Madrid CF", faQuery: "رئال مادرید" },
+  "22": { enTitle: "Real Sociedad de Fútbol", faQuery: "رئال سوسیداد" },
+  "20": { enTitle: "Sevilla FC", faQuery: "سویا" },
+  "21": { enTitle: "Valencia CF", faQuery: "والنسیا" },
+  "24": { enTitle: "Villarreal CF", faQuery: "ویارئال" },
+  "90": { enTitle: "1. FC Köln", faQuery: "کلن" },
+  "91": { enTitle: "1. FC Union Berlin", faQuery: "یونیون برلین" },
+  "30": { enTitle: "Bayer 04 Leverkusen", faQuery: "بایر لورکوزن" },
+  "28": { enTitle: "Borussia Dortmund", faQuery: "دورتموند" },
+  "65": { enTitle: "Borussia Mönchengladbach", faQuery: "مونشن‌گلادباخ" },
+  "31": { enTitle: "Eintracht Frankfurt", faQuery: "آینتراخت فرانکفورت" },
+  "27": { enTitle: "FC Bayern München", faQuery: "بایرن مونیخ" },
+  "33": { enTitle: "FC Schalke 04", faQuery: "شالکه ۰۴" },
+  "64": { enTitle: "Hamburger SV", faQuery: "هامبورگ" },
+  "29": { enTitle: "RB Leipzig", faQuery: "لایپزیگ" },
+  "34": { enTitle: "SV Werder Bremen", faQuery: "وردربرمن" },
+  "32": { enTitle: "VfB Stuttgart", faQuery: "اشتوتگارت" },
+  "37": { enTitle: "AC Milan", faQuery: "آث میلان" },
+  "42": { enTitle: "ACF Fiorentina", faQuery: "فیورنتینا" },
+  "39": { enTitle: "AS Roma", faQuery: "رم" },
+  "41": { enTitle: "Atalanta BC", faQuery: "آتالانتا" },
+  "99": { enTitle: "Bologna FC 1909", faQuery: "بولونیا" },
+  "100": { enTitle: "Cagliari Calcio", faQuery: "کالیاری" },
+  "36": { enTitle: "FC Internazionale Milano", faQuery: "اینتر" },
+  "103": { enTitle: "Genoa CFC", faQuery: "جنوا" },
+  "35": { enTitle: "Juventus FC", faQuery: "یوونتوس" },
+  "73": { enTitle: "Parma Calcio 1913", faQuery: "پارما" },
+  "40": { enTitle: "SS Lazio", faQuery: "لاتزیو" },
+  "38": { enTitle: "SSC Napoli", faQuery: "ناپولی" },
+  "104": { enTitle: "Torino FC", faQuery: "تورینو" },
+  "105": { enTitle: "Udinese Calcio", faQuery: "اودینزه" },
+  "108": { enTitle: "Venezia FC", faQuery: "ونتزیا" },
+  "109": { enTitle: "AJ Auxerre", faQuery: "اوسر" },
+  "46": { enTitle: "AS Monaco FC", faQuery: "موناکو" },
+  "111": { enTitle: "ES Troyes AC", faQuery: "تروا" },
+  "112": { enTitle: "FC Lorient", faQuery: "لورین" },
+  "113": { enTitle: "Le Havre AC", faQuery: "لو آور" },
+  "114": { enTitle: "Le Mans FC", faQuery: "لو مان" },
+  "47": { enTitle: "Lille OSC", faQuery: "لیل" },
+  "115": { enTitle: "OGC Nice", faQuery: "نیس" },
+  "44": { enTitle: "Olympique de Marseille", faQuery: "مارسی" },
+  "45": { enTitle: "Olympique Lyonnais", faQuery: "لیون" },
+  "43": { enTitle: "Paris Saint-Germain FC", faQuery: "پاری‌سن‌ژرمن" },
+  "117": { enTitle: "Racing Club de Lens", faQuery: "لانس" },
+  "118": { enTitle: "RC Strasbourg Alsace", faQuery: "استراسبورگ" },
+  "120": { enTitle: "Stade Rennais FC 1901", faQuery: "رن" },
+  "121": { enTitle: "Toulouse FC", faQuery: "تولوز" },
 };
 const MEMORY = new Map<string, { until: number; payload: any }>();
 const TTL = 12 * 60 * 60 * 1000;
@@ -91,7 +160,7 @@ async function writeCache(key: string, payload: any) {
   } catch (error) { console.warn("Wikipedia cache write failed", error); }
 }
 async function fetchWiki(clubKey: string, preferredLang: string) {
-  const club = PILOT_CLUBS[clubKey];
+  const club = CLUBS[clubKey];
   const ua = "LegendsFootball/1.0 (https://legends-football.github.io/; club dossier content reader)";
   const request = async (url: string) => {
     const r = await fetch(url, { headers: { "User-Agent": ua, "Api-User-Agent": ua, Accept: "application/json" }, signal: AbortSignal.timeout(12000) });
@@ -102,10 +171,14 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
   let language = preferredLang;
   let title = club.enTitle;
   let summary: any = null;
+  const findPage = async (lang: string, query: string) => {
+    const search = await request("https://" + lang + ".wikipedia.org/w/rest.php/v1/search/page?q=" + encodeURIComponent(query) + "&limit=5");
+    const pages = Array.isArray(search?.pages) ? search.pages : [];
+    return pages[0]?.title || "";
+  };
   if (preferredLang === "fa") {
     try {
-      const search = await request("https://fa.wikipedia.org/w/rest.php/v1/search/page?q=" + encodeURIComponent(club.faQuery) + "&limit=1");
-      const candidate = search?.pages?.[0]?.title;
+      const candidate = await findPage("fa", club.faQuery + " باشگاه فوتبال");
       if (candidate) {
         const candidateSummary = await request("https://fa.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(candidate.replace(/ /g, "_")));
         if (candidateSummary?.type === "standard" && candidateSummary?.extract) {
@@ -117,10 +190,13 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
   }
   if (!summary) {
     language = "en";
-    summary = await request("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(club.enTitle.replace(/ /g, "_")));
-    title = summary?.titles?.canonical || club.enTitle;
+    try {
+      const candidate = await findPage("en", club.enTitle);
+      if (candidate) title = candidate;
+    } catch (error) { console.warn("English Wikipedia search failed; trying the registered title", error); }
+    summary = await request("https://en.wikipedia.org/api/rest_v1/page/summary/" + encodeURIComponent(title.replace(/ /g, "_")));
+    title = summary?.titles?.canonical || title;
   }
-
   let page: any = null;
   try {
     page = await request("https://" + language + ".wikipedia.org/w/rest.php/v1/page/" + encodeURIComponent(title.replace(/ /g, "_")) + "/with_html");
@@ -128,7 +204,7 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
   const html = typeof page?.html === "string" ? page.html : "";
   const sections = html ? parseSections(html) : [];
   const intro = sections.find(s => s.heading === "معرفی")?.text || sections[0]?.text || summary.extract || "";
-  const honours = sections.find(s => /honou?rs?|trophies|titles|achievements|افتخارات|جام‌ها|قهرمانی‌ها/i.test(s.heading)) || null;
+  const honours = sections.find(s => /honou?rs?|trophies|titles|achievements|cup history|افتخارات|جام‌ها|قهرمانی‌ها/i.test(s.heading)) || null;
   const pageUrl = summary?.content_urls?.desktop?.page || ("https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_")));
   return {
     club: clubKey,
@@ -139,7 +215,7 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
     updatedAt: page?.latest?.timestamp || summary?.timestamp || null,
     license: page?.license || null,
     summary: (summary.extract || intro).slice(0, 2200),
-    sections: sections.slice(0, 10),
+    sections: sections.slice(0, 14),
     honoursSection: honours ? { heading: honours.heading, text: honours.text.slice(0, 4200) } : null,
     fullArticleAvailable: !!html,
     fetchedAt: new Date().toISOString(),
@@ -151,8 +227,8 @@ Deno.serve(async (req: Request) => {
   const url = new URL(req.url);
   const club = url.searchParams.get("club") || "";
   const lang = url.searchParams.get("lang") === "en" ? "en" : "fa";
-  if (!PILOT_CLUBS[club]) return json({ error: "Club is not in the current Wikipedia pilot." }, 404);
-  const key = "wiki:v1:" + club + ":" + lang;
+  if (!CLUBS[club]) return json({ error: "Club is not in the active archive." }, 404);
+  const key = "wiki:v2:" + club + ":" + lang;
   const mem = MEMORY.get(key);
   if (mem && mem.until > Date.now()) return json({ ...mem.payload, cacheStatus: "HIT" });
   const shared = await readCache(key);
