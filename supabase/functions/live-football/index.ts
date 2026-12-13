@@ -165,7 +165,81 @@ const corsHeaders = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 .slice(0, limit);
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 }
 
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                serve(async (req) => {
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                
+const API_FOOTBALL_LEAGUES: Record<string, number> = { PL: 39, PD: 140, BL1: 78, SA: 135, FL1: 61, CL: 2 };
+function lineupNameKey(value: unknown): string {
+  return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+    .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ")
+    .replace(/\\b(football club|club|fc|afc|cf|sc|ac|as|ss|ud|sv|calcio|de|the)\\b/g, " ")
+    .replace(/\\s+/g, " ").trim();
+}
+function lineupNameScore(a: unknown, b: unknown): number {
+  const x = lineupNameKey(a), y = lineupNameKey(b);
+  if (!x || !y) return 0;
+  if (x === y || x.includes(y) || y.includes(x)) return 1;
+  const xs = new Set(x.split(" ")), ys = new Set(y.split(" "));
+  return [...xs].filter(t => ys.has(t)).length / Math.max(xs.size, ys.size);
+}
+function apiPlayer(p: any) {
+  const raw = String(p?.player?.pos || "").toUpperCase();
+  const position = raw === "G" ? "Goalkeeper" : raw === "D" ? "Defender" : raw === "M" ? "Midfielder" : raw === "F" ? "Forward" : "";
+  return { id: p?.player?.id ?? null, name: p?.player?.name || "بازیکن", shirtNumber: p?.player?.number ?? null, position, grid: p?.player?.grid || null };
+}
+async function enrichMatchLineups(match: any, competitionCode: string) {
+  const apiKey = Deno.env.get("API_FOOTBALL_KEY");
+  if (!apiKey) return { ...match, lineupStatus: "not_configured" };
+  const league = API_FOOTBALL_LEAGUES[competitionCode];
+  const kickoff = Date.parse(match?.utcDate || "");
+  if (!league || !Number.isFinite(kickoff)) return { ...match, lineupStatus: "unsupported_competition" };
+  const date = new Date(kickoff), season = date.getUTCMonth() >= 6 ? date.getUTCFullYear() : date.getUTCFullYear() - 1;
+  const from = new Date(kickoff - 86400000).toISOString().slice(0, 10);
+  const to = new Date(kickoff + 86400000).toISOString().slice(0, 10);
+  try {
+    const q = new URLSearchParams({ league: String(league), season: String(season), from, to });
+    const response = await fetch("https://v3.football.api-sports.io/fixtures?" + q.toString(), {
+      headers: { "x-apisports-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000),
+    });
+    if (!response.ok) return { ...match, lineupStatus: response.status === 429 ? "rate_limited" : "provider_error" };
+    const payload = await response.json().catch(() => ({}));
+    if (Array.isArray(payload?.errors) && payload.errors.length) return { ...match, lineupStatus: "provider_error" };
+    const candidates = Array.isArray(payload?.response) ? payload.response : [];
+    const homeName = match?.homeTeam?.name || "", awayName = match?.awayTeam?.name || "";
+    const ranked = candidates.map((item: any) => {
+      const h = lineupNameScore(homeName, item?.teams?.home?.name), a = lineupNameScore(awayName, item?.teams?.away?.name);
+      const rh = lineupNameScore(homeName, item?.teams?.away?.name), ra = lineupNameScore(awayName, item?.teams?.home?.name);
+      const direct = (h + a) / 2, reverse = (rh + ra) / 2, orientation = direct >= reverse ? "direct" : "reverse";
+      return { item, score: Math.max(direct, reverse), minSide: orientation === "direct" ? Math.min(h, a) : Math.min(rh, ra), distance: Math.abs(Number(item?.fixture?.timestamp || 0) * 1000 - kickoff) };
+    }).filter((x: any) => x.score >= 0.72 && x.minSide >= 0.60).sort((a: any, b: any) => b.score - a.score || a.distance - b.distance);
+    const chosen = ranked[0]?.item;
+    if (!chosen?.fixture?.id) return { ...match, lineupStatus: "fixture_not_matched" };
+    const lineupResponse = await fetch("https://v3.football.api-sports.io/fixtures/lineups?fixture=" + encodeURIComponent(String(chosen.fixture.id)), {
+      headers: { "x-apisports-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000),
+    });
+    if (!lineupResponse.ok) return { ...match, lineupStatus: lineupResponse.status === 429 ? "rate_limited" : "provider_error" };
+    const lineupPayload = await lineupResponse.json().catch(() => ({}));
+    const records = Array.isArray(lineupPayload?.response) ? lineupPayload.response : [];
+    if (!records.length) return { ...match, lineupStatus: "not_published" };
+    const homeApi = chosen.teams?.home?.name, awayApi = chosen.teams?.away?.name;
+    const findTeam = (name: string) => records.find((r: any) => lineupNameScore(name, r?.team?.name) >= 0.72);
+    const apiHome = findTeam(homeApi), apiAway = findTeam(awayApi);
+    const mapTeam = (record: any, base: any) => ({
+      ...base, formation: record?.formation || null,
+      coach: { name: record?.coach?.name || null, photo: record?.coach?.photo || null },
+      lineup: Array.isArray(record?.startXI) ? record.startXI.map(apiPlayer) : [],
+      bench: Array.isArray(record?.substitutes) ? record.substitutes.map(apiPlayer) : [],
+    });
+    const homeIsDirect = lineupNameScore(homeName, homeApi) >= lineupNameScore(homeName, awayApi);
+    const enrichedHome = mapTeam(homeIsDirect ? apiHome : apiAway, match.homeTeam || {});
+    const enrichedAway = mapTeam(homeIsDirect ? apiAway : apiHome, match.awayTeam || {});
+    if (!enrichedHome.lineup.length && !enrichedAway.lineup.length) return { ...match, lineupStatus: "not_published" };
+    return { ...match, homeTeam: enrichedHome, awayTeam: enrichedAway, lineupStatus: "available", lineupSource: "API-Football", lineupFixtureId: chosen.fixture.id, lineupFetchedAt: new Date().toISOString() };
+  } catch (error) {
+    console.warn("API-Football lineup enrichment failed", error instanceof Error ? error.message : "unknown");
+    return { ...match, lineupStatus: "provider_error" };
+  }
+}
+
+serve(async (req) => {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     if (req.method !== "GET") return json({ error: "Method not allowed" }, 405);
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       if (!cacheConfigured()) return json({ error: "Shared cache is not configured. Check Supabase Edge Function environment variables." }, 503);
@@ -393,7 +467,7 @@ if (type === "matches") {
   body = await response.json().catch(() => ({}));
   if (!response.ok) throw Object.assign(new Error("provider"), { status: response.status, body });
 }
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if (type === "match") return { resource: "match", match: body, source: "football-data.org", fetchedAt: new Date().toISOString() };
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                if (type === "match") { const enrichedMatch = await enrichMatchLineups(body, competition); return { resource: "match", match: enrichedMatch, source: "football-data.org", lineupSource: enrichedMatch.lineupSource || null, fetchedAt: new Date().toISOString() }; }
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     if (type === "standings") return { resource: "standings", competition, standings: Array.isArray(body.standings) ? body.standings : [], fetchedAt: new Date().toISOString() };
       if (type === "teams") return { resource: "teams", competition, count: Array.isArray(body.teams) ? body.teams.length : 0, teams: Array.isArray(body.teams) ? body.teams : [], source: "football-data.org", fetchedAt: new Date().toISOString() };
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         return { matches: Array.isArray(body.matches) ? body.matches : [], source: "football-data.org", resource: "matches", competition: requestedCompetition ? competition : matchCompetitions, fetchedAt: new Date().toISOString() };
