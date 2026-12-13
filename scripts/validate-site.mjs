@@ -24,12 +24,25 @@ function readAssignment(path, variable) {
 }
 const clubs = readAssignment('assets/js/club-data.js', 'LEGENDS_CLUBS_DATA');
 const dossiers = readAssignment('assets/js/dossier-data.js', 'LEGENDS_DOSSIER_DATA');
-const dossierKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, '');
+const dossierKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\\b/g, '').replace(/\\d+/g, '').replace(/[^a-z0-9]/g, '');
+const resolvedDossiers = new Map();
 for (const club of clubs) {
   const byId = dossiers.find(item => Number(item.id) === Number(club.id) && (!item.name || dossierKey(item.name) === dossierKey(club.en)));
   const keys = [dossierKey(club.en), dossierKey(club.fa), dossierKey(club.short)].filter(Boolean);
-  const byName = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
-  if (!byName) throw new Error('Missing dossier mapping for club: ' + club.en);
+  const dossier = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
+  if (!dossier) throw new Error('Missing dossier mapping for club: ' + club.en);
+  if (resolvedDossiers.has(dossier.name)) throw new Error('Multiple active clubs resolve to the same dossier: ' + dossier.name);
+  resolvedDossiers.set(dossier.name, club.en);
+  for (const [label, registryValue, dossierValue] of [
+    ['founding year', club.year, dossier.founded],
+    ['country', club.country, dossier.country],
+    ['league', club.league, dossier.league],
+    ['stadium', club.stadium, dossier.stadium]
+  ]) {
+    if (String(registryValue || '').trim() !== String(dossierValue || '').trim()) {
+      throw new Error('Club/dossier ' + label + ' mismatch for ' + club.en + ': ' + registryValue + ' != ' + dossierValue);
+    }
+  }
 }
 
 for (const item of [...clubs, ...dossiers]) {
