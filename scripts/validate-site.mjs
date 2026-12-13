@@ -35,6 +35,11 @@ const registry = readFileSync(resolve(root, 'assets/js/league-registry.js'), 'ut
 for (const code of ['PL', 'PD', 'SA', 'BL1', 'FL1']) {
   if (!registry.includes("code:'" + code + "'")) throw new Error('Missing live league feed: ' + code);
 }
+const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
+if (!liveRuntime.includes("filter==='scheduled'?")) throw new Error('Scheduled match filter is missing');
+if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
+
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
