@@ -25,11 +25,24 @@ function readAssignment(path, variable) {
 const clubs = readAssignment('assets/js/club-data.js', 'LEGENDS_CLUBS_DATA');
 const dossiers = readAssignment('assets/js/dossier-data.js', 'LEGENDS_DOSSIER_DATA');
 const dossierKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, '');
+const resolvedDossiers = new Map();
 for (const club of clubs) {
   const byId = dossiers.find(item => Number(item.id) === Number(club.id) && (!item.name || dossierKey(item.name) === dossierKey(club.en)));
   const keys = [dossierKey(club.en), dossierKey(club.fa), dossierKey(club.short)].filter(Boolean);
-  const byName = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
-  if (!byName) throw new Error('Missing dossier mapping for club: ' + club.en);
+  const dossier = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
+  if (!dossier) throw new Error('Missing dossier mapping for club: ' + club.en);
+  if (resolvedDossiers.has(dossier.name)) throw new Error('Multiple active clubs resolve to the same dossier: ' + dossier.name);
+  resolvedDossiers.set(dossier.name, club.en);
+  for (const [label, registryValue, dossierValue] of [
+    ['founding year', club.year, dossier.founded],
+    ['country', club.country, dossier.country],
+    ['league', club.league, dossier.league],
+    ['stadium', club.stadium, dossier.stadium]
+  ]) {
+    if (String(registryValue || '').trim() !== String(dossierValue || '').trim()) {
+      throw new Error('Club/dossier ' + label + ' mismatch for ' + club.en + ': ' + registryValue + ' != ' + dossierValue);
+    }
+  }
 }
 
 for (const item of [...clubs, ...dossiers]) {
@@ -47,6 +60,14 @@ const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'ut
 if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
+const clubAppSource = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
+if (!clubAppSource.includes("verified=!/(?:not[- ]?audited|pending|unverified)/i.test(status)&&/verified|audited/i.test(status)")) {
+  throw new Error('Unverified and pending dossier statuses must never be treated as verified');
+}
+const honoursVerified = status => !/(?:not[- ]?audited|pending|unverified)/i.test(status) && /verified|audited/i.test(status);
+if (honoursVerified('not-audited') || honoursVerified('pending-source-audit') || honoursVerified('unverified') || !honoursVerified('major honours verified from official club source')) {
+  throw new Error('Honours verification status regression');
+}
 const accountJs = readFileSync(resolve(root, 'assets/js/account.js'), 'utf8');
 const clubApp = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
 for (const [label, source] of [['account favorites', accountJs], ['club favorites', clubApp]]) {
