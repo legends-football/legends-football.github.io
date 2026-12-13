@@ -110,7 +110,7 @@ function resolveClubDossier(club){
  return all.find(x=>[x.name,x.nameFa,x.shortCode,...(Array.isArray(x.searchAliases)?x.searchAliases:[])].some(v=>keys.includes(clubNameKey(v))))||{};
 }
 function mergedClubHonours(club,dossier=resolveClubDossier(club)){
- const legacy=CLUB_HONOURS[club.id]||{},source=dossier.honours||{},verified=/verified|audited/i.test(String(dossier.dataStatus||''));
+ const legacy=CLUB_HONOURS[club.id]||{},source=dossier.honours||{},status=String(dossier.dataStatus||''),verified=!/(?:not[- ]?audited|pending|unverified)/i.test(status)&&/verified|audited/i.test(status);
  const out={...legacy,...source};
  for(const key of CLUB_HONOUR_KEYS){
   const dv=Number(source[key]),lv=Number(legacy[key]);
