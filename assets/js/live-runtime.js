@@ -153,7 +153,7 @@
 /* LEGENDS PRO request guard: browser cache, in-tab deduplication, and bounded concurrency. */
 (()=>{
  'use strict';
- const PREFIX='legends-api-v5:', inflight=new Map(), queue=[];let active=0;
+ const PREFIX='legends-api-v6:', inflight=new Map(), queue=[];let active=0;
  const now=()=>Date.now();
  function typeOf(url){try{return new URL(url,location.href).searchParams.get('type')||'matches'}catch(_){return'matches'}}
  function ttlFor(url,data){const type=typeOf(url);if(type==='standings'||type==='team-form')return 5*60*1000;if(type==='match'){const status=data?.match?.status;return ['IN_PLAY','PAUSED','LIVE'].includes(status)?15*1000:5*60*1000;}return 45*1000;}
