@@ -43,7 +43,8 @@ const corsHeaders = {
                                               return 60_000;
                                               }
                                               function cacheHeaders(status: "HIT" | "MISS" | "STALE") {
-                                                return { "X-LEGENDS-CACHE": status };
+  return { "X-LEGENDS-CACHE": status, "Cache-Control": "public, max-age=15, stale-while-revalidate=45" };
+}
                                                 }
                                                 function cacheConfigured() {
                                                   return !!(SUPABASE_URL && SERVICE_ROLE_KEY);
