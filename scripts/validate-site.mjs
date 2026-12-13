@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v2:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=11')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=12')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -107,4 +107,22 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
+
+const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
+  throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
+}
+const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
+if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
+  throw new Error('Live football provider query must fetch the previous seven days');
+}
+const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
+for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
+  if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
+if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
+}
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=7')) {
+  throw new Error('Site feature cache-bust version was not updated');
+}
+
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));

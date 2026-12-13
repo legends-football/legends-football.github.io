@@ -963,3 +963,44 @@ img{ image-rendering:auto }
 @media(max-width:900px){#live-center .lf-matchday-shell{grid-template-columns:1fr}#live-center .lf-competition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#live-center .lf-match-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#live-center .lf-match-kpi{padding:13px}#live-center .lf-match-kpi strong{font-size:26px}#live-center .lf-match-filters{grid-template-columns:1fr}#live-center .lf-matchday-toolbar{display:grid;grid-template-columns:1fr}#live-center .lf-lineup-summaries{grid-template-columns:1fr}#live-center .lf-pitch{min-height:400px;padding:10px 5px}#live-center .lf-pitch-half{min-height:185px}#live-center .lf-pitch-player .lf-player-name{font-size:7px}#live-center .lf-shirt{width:22px;height:22px;font-size:9px}#live-center .lf-section-title{align-items:flex-start;flex-direction:column;gap:4px}}
 @media(max-width:380px){#live-center .lf-match-kpi span{font-size:8px}#live-center .lf-pitch-line{gap:2px}#live-center .lf-pitch-player{max-width:74px}#live-center .lf-shirt{width:20px;height:20px}}
+
+/* LEGENDS PRO — December editorial refresh */
+:root{--bg:#060b12;--bg2:#0b1522;--panel:#0e1a29;--panel2:#142438;--line:rgba(183,207,232,.14);--text:#f4f7fb;--muted:#9aabc0;--gold:#e8c477;--gold2:#f7e7bd;--blue:#77c7f5;--green:#73ddb0;--red:#ff7786;--shadow:0 22px 65px rgba(0,0,0,.32);--radius:20px;--max:1320px}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{background:radial-gradient(ellipse at 82% -8%,rgba(29,93,135,.24),transparent 38%),radial-gradient(ellipse at 8% 42%,rgba(116,76,34,.10),transparent 30%),#060b12}
+.topbar{background:rgba(5,10,17,.88);border-bottom-color:rgba(232,196,119,.15)}
+.brandmark{filter:drop-shadow(0 0 16px rgba(119,199,245,.18))}
+.section,.container[id],#legends-vault,#history-timeline{scroll-margin-top:100px}
+.panel,.live-panel,.lv-card,.tl-event,.club-card,.data-audit-card{border:1px solid var(--line);box-shadow:0 14px 40px rgba(0,0,0,.16)}
+.live-center .live-panel{background:linear-gradient(145deg,rgba(18,34,52,.96),rgba(9,18,29,.98))}
+.lf-matchday-heading{align-items:flex-end}
+.lf-match-kpi{background:linear-gradient(145deg,rgba(18,34,52,.94),rgba(10,19,30,.94));border-color:var(--line)}
+.lf-match-card{border-color:rgba(190,213,236,.13);background:linear-gradient(145deg,rgba(18,34,52,.82),rgba(10,18,29,.94));transition:transform .18s ease,border-color .18s ease}
+.lf-match-card:hover{transform:translateY(-2px);border-color:rgba(232,196,119,.38)}
+.lf-day-strip{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 14px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.lf-day-chip{flex:0 0 76px;min-height:76px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.025);color:var(--text);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;scroll-snap-align:start}
+.lf-day-chip span,.lf-day-chip small{font-size:10px;color:var(--muted)}
+.lf-day-chip b{font-size:20px;line-height:1.35}
+.lf-day-chip.active{background:linear-gradient(145deg,rgba(232,196,119,.19),rgba(119,199,245,.09));border-color:rgba(232,196,119,.72);box-shadow:inset 0 0 0 1px rgba(232,196,119,.12)}
+.lf-upcoming-chip{flex-basis:94px}
+.wiki-article-panel{margin-top:22px;padding:18px;border:1px solid rgba(119,199,245,.22);border-radius:18px;background:linear-gradient(145deg,rgba(14,34,51,.88),rgba(9,18,29,.95))}
+.wiki-panel-kicker{font-size:10px;letter-spacing:.14em;color:var(--blue);font-weight:900}
+.wiki-article-panel h4{margin:5px 0 12px;color:var(--gold2);font-size:17px}
+.wiki-archive-summary,.wiki-archive-section p{color:#d4deea;line-height:2.05;font-size:13px}
+.wiki-archive-sections{display:grid;gap:8px;margin-top:12px}
+.wiki-archive-section{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:rgba(255,255,255,.025)}
+.wiki-archive-section summary{cursor:pointer;font-weight:800;color:var(--text)}
+.wiki-archive-section p{margin:10px 0 0;white-space:normal}
+.wiki-archive-credit{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;border-top:1px solid var(--line);margin-top:14px;padding-top:12px;font-size:11px;color:var(--muted)}
+.wiki-archive-credit a,.wiki-article-panel>a{color:var(--blue);font-weight:800}
+.wiki-archive-credit small{flex-basis:100%;font-size:10px}
+.wiki-archive-muted{color:var(--muted);font-size:12px}
+.lv-card,.tl-event{background:linear-gradient(155deg,rgba(17,31,47,.95),rgba(8,16,26,.96));border-radius:18px}
+.lv-card:hover,.tl-event:hover{border-color:rgba(232,196,119,.42);transform:translateY(-2px)}
+.lv-card,.tl-event{transition:transform .18s ease,border-color .18s ease}
+.lv-modalbox{max-height:min(90vh,920px);overflow:auto;overscroll-behavior:contain}
+.footer{border-top:1px solid var(--line)}
+#clubs,#trophy-vault,#legends-vault,#history-timeline,#season-2026-center{content-visibility:auto;contain-intrinsic-size:900px}
+img[loading="lazy"]{content-visibility:auto}
+@media(max-width:700px){.container{width:min(100% - 24px,var(--max))}.lf-match-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.lf-matchday-toolbar{gap:8px;flex-wrap:wrap}.lf-day-chip{flex-basis:66px;min-height:70px}.wiki-article-panel{padding:13px}.wiki-archive-summary,.wiki-archive-section p{font-size:12px;line-height:1.9}.lv-modalbox{width:min(100% - 18px,760px);padding:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
