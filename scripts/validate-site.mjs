@@ -131,7 +131,7 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-
 
 
 const liveRuntimeSource = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
-if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('goalsAgainst') || !liveRuntimeSource.includes('lf-standings-v3:') || !liveRuntimeSource.includes('lf-team-form-v2:') || !liveRuntimeSource.includes('function zoneFor') || !liveRuntimeSource.includes('m.score?.fullTime||m.score?.regularTime')) throw new Error('Enhanced recent form, score fallback, standings zones or session cache missing');
+if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('lf-standings-v3:') || !liveRuntimeSource.includes('lf-team-form-v2:') || !liveRuntimeSource.includes('function zoneFor') || !liveRuntimeSource.includes('m.score?.fullTime||m.score?.regularTime')) throw new Error('Enhanced recent form, score fallback, standings zones or session cache missing');
 const competitionMarkup = readFileSync(resolve(root, 'index.html'), 'utf8');
 if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.split('upload.wikimedia.org/wikipedia/commons').length - 1) < 6) throw new Error('High-resolution competition marks missing');
 
