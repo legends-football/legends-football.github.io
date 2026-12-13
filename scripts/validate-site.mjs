@@ -61,8 +61,8 @@ if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
 const clubAppSource = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
-if (!clubAppSource.includes("verified=!/(?:not[- ]?audited|pending|unverified)/i.test(status)&&/verified|audited/i.test(status)")) {
-  throw new Error('Unverified and pending dossier statuses must never be treated as verified');
+if (!clubAppSource.includes("explicitlyUnverified=/(?:not[- ]?audited|unverified)/i.test(status),hasVerified=/(?:verified|audited)/i.test(status),hasPending=/pending/i.test(status)")) {
+  throw new Error('Dossier verification state must distinguish verified, partial, and unverified data');
 }
 const honoursVerified = status => !/(?:not[- ]?audited|pending|unverified)/i.test(status) && /verified|audited/i.test(status);
 if (honoursVerified('not-audited') || honoursVerified('pending-source-audit') || honoursVerified('unverified') || !honoursVerified('major honours verified from official club source')) {
@@ -76,13 +76,20 @@ for (const [label, source] of [['account favorites', accountJs], ['club favorite
 const wikipediaFunctionPath = resolve(root, 'supabase/functions/club-wikipedia/index.ts');
 if (!existsSync(wikipediaFunctionPath)) throw new Error('Wikipedia club dossier Edge Function source is missing');
 const wikipediaFunction = readFileSync(wikipediaFunctionPath, 'utf8');
-for (const token of ['man-city', 'real-madrid', 'barcelona', 'Api-User-Agent', 'honoursSection', 'football_cache']) {
+for (const token of ['Api-User-Agent', 'honoursSection', 'football_cache', 'const CLUBS:', 'wiki:v2:']) {
   if (!wikipediaFunction.includes(token)) throw new Error('Wikipedia integration is missing required behavior: ' + token);
 }
-for (const token of ['WIKIPEDIA_CLUB_KEYS', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
+const wikiNameKeys = clubs.map(c => String(c.en || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, ''));
+if (new Set(wikiNameKeys).size !== wikiNameKeys.length) throw new Error('Wikipedia name-key collisions exist in the active club registry');
+const activeClubIds = new Set(clubs.map(c => String(c.id)));
+for (const id of activeClubIds) {
+  if (!wikipediaFunction.includes('"' + id + '": { enTitle:')) throw new Error('Wikipedia source map is missing active club id: ' + id);
+}
+if (activeClubIds.size !== 72) throw new Error('Expected 72 active clubs in the archive; found ' + activeClubIds.size);
+for (const token of ['WIKIPEDIA_CLUB_KEYS=Object.fromEntries(CLUBS.map', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
   if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=43')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=44')) {
   throw new Error('Club dossier script cache-bust version was not updated');
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
