@@ -133,6 +133,6 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-
 const liveRuntimeSource = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
 if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('goalsAgainst') || !liveRuntimeSource.includes('lf-standings-v2:') || !liveRuntimeSource.includes('lf-team-form-v2:')) throw new Error('Enhanced recent form, standings columns or session cache missing');
 const competitionMarkup = readFileSync(resolve(root, 'index.html'), 'utf8');
-if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.match(/upload\\.wikimedia\\.org\\/wikipedia\\/commons/g)||[]).length < 6) throw new Error('High-resolution competition marks missing');
+if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.split('upload.wikimedia.org/wikipedia/commons').length - 1) < 6) throw new Error('High-resolution competition marks missing');
 
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
