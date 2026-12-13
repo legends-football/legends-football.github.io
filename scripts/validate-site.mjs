@@ -112,8 +112,8 @@ const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'),
 if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
   throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
 }
-const liveFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
-if (!liveFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
+const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
+if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
   throw new Error('Live football provider query must fetch the previous seven days');
 }
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
