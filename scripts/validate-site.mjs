@@ -136,10 +136,10 @@ const competitionMarkup = readFileSync(resolve(root, 'index.html'), 'utf8');
 if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.split('upload.wikimedia.org/wikipedia/commons').length - 1) < 6) throw new Error('High-resolution competition marks missing');
 
 
-const mainHtml = readFileSync(resolve(root, 'index.html'), 'utf8');
-const clubAppSource = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
-const featureSource = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
-if (/<script[^>]+src=[\"']assets\/js\/dossier-data\.js/i.test(mainHtml)) throw new Error('Large dossier data must not be a parser-blocking/deferred initial script');
-if (!clubAppSource.includes('ensureDossierData()') || !clubAppSource.includes('legends:dossier-data-ready') || !featureSource.includes("addEventListener('legends:dossier-data-ready'")) throw new Error('Deferred dossier loader or refresh hook missing');
+const deferredDossierHtml = readFileSync(resolve(root, 'index.html'), 'utf8');
+const deferredDossierClubApp = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
+const deferredDossierFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
+if (/<script[^>]+src=[\"']assets\/js\/dossier-data\.js/i.test(deferredDossierHtml)) throw new Error('Large dossier data must not be a parser-blocking/deferred initial script');
+if (!deferredDossierClubApp.includes('ensureDossierData()') || !deferredDossierClubApp.includes('legends:dossier-data-ready') || !deferredDossierFeatures.includes("addEventListener('legends:dossier-data-ready'")) throw new Error('Deferred dossier loader or refresh hook missing');
 
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
