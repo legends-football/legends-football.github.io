@@ -24,6 +24,14 @@ function readAssignment(path, variable) {
 }
 const clubs = readAssignment('assets/js/club-data.js', 'LEGENDS_CLUBS_DATA');
 const dossiers = readAssignment('assets/js/dossier-data.js', 'LEGENDS_DOSSIER_DATA');
+const dossierKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, '');
+for (const club of clubs) {
+  const byId = dossiers.find(item => Number(item.id) === Number(club.id) && (!item.name || dossierKey(item.name) === dossierKey(club.en)));
+  const keys = [dossierKey(club.en), dossierKey(club.fa), dossierKey(club.short)].filter(Boolean);
+  const byName = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
+  if (!byName) throw new Error('Missing dossier mapping for club: ' + club.en);
+}
+
 for (const item of [...clubs, ...dossiers]) {
   if (!allowed.has(item.league)) throw new Error('Unexpected league in static data: ' + item.league);
 }
