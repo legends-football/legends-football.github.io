@@ -195,7 +195,7 @@ async function fetchWikiArchiveArticle(query,faQuery){
      const pr=await fetch(parseUrl,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
      if(pr.ok){
       const pd=await pr.json(),markup=pd?.parse?.text?.['*']||'',doc=new DOMParser().parseFromString(markup,'text/html');
-      const nodes=[...doc.body.children];let current=null;
+      const nodes=[...doc.querySelectorAll('h2,h3,h4,p')];let current=null;
       for(const node of nodes){
        if(/^H[2-4]$/.test(node.tagName)){if(current&&current.text.length>80)sections.push(current);current={heading:node.textContent.trim(),text:''};}
        else if(current&&node.tagName==='P'){current.text+=' '+node.textContent.trim();}
