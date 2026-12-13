@@ -119,6 +119,7 @@ if (!liveFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
 for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
   if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
+if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !liveRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
 }
 if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=7')) {
   throw new Error('Site feature cache-bust version was not updated');
