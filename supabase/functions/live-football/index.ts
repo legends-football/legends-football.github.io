@@ -201,8 +201,12 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
     });
     if (!response.ok) return { ...match, lineupStatus: response.status === 429 ? "rate_limited" : "provider_error" };
     const payload = await response.json().catch(() => ({}));
-    if (Array.isArray(payload?.errors) && payload.errors.length) return { ...match, lineupStatus: "provider_error" };
+    if (Array.isArray(payload?.errors) && payload.errors.length) {
+      console.warn("API-Football fixture search returned errors", JSON.stringify({ league, season, from, to, errors: payload.errors }));
+      return { ...match, lineupStatus: "provider_error" };
+    }
     const candidates = Array.isArray(payload?.response) ? payload.response : [];
+    console.info("API-Football fixture search", JSON.stringify({ league, season, from, to, httpStatus: response.status, results: payload?.results ?? null, candidateCount: candidates.length, home: match?.homeTeam?.name, away: match?.awayTeam?.name }));
     const homeName = match?.homeTeam?.name || "", awayName = match?.awayTeam?.name || "";
     const ranked = candidates.map((item: any) => {
       const h = lineupNameScore(homeName, item?.teams?.home?.name), a = lineupNameScore(awayName, item?.teams?.away?.name);
@@ -211,7 +215,10 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
       return { item, score: Math.max(direct, reverse), minSide: orientation === "direct" ? Math.min(h, a) : Math.min(rh, ra), distance: Math.abs(Number(item?.fixture?.timestamp || 0) * 1000 - kickoff) };
     }).filter((x: any) => x.score >= 0.72 && x.minSide >= 0.60).sort((a: any, b: any) => b.score - a.score || a.distance - b.distance);
     const chosen = ranked[0]?.item;
-    if (!chosen?.fixture?.id) return { ...match, lineupStatus: "fixture_not_matched" };
+    if (!chosen?.fixture?.id) {
+      console.warn("API-Football fixture not matched", JSON.stringify({ home: homeName, away: awayName, candidates: candidates.slice(0, 8).map((x: any) => ({ home: x?.teams?.home?.name, away: x?.teams?.away?.name, date: x?.fixture?.date })) }));
+      return { ...match, lineupStatus: "fixture_not_matched" };
+    }
     const lineupResponse = await fetch("https://v3.football.api-sports.io/fixtures/lineups?fixture=" + encodeURIComponent(String(chosen.fixture.id)), {
       headers: { "x-apisports-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000),
     });
@@ -279,7 +286,7 @@ if (type === "team-form") {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               const matchCompetitions = requestedCompetition ? competition : [...allowedCompetitions].join(",");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 const cacheKey = type === "matches" ? `matches:${matchCompetitions}`
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     : type === "standings" ? `standings:${competition}`
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v4:${matchId}`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v5:${competition}:${matchId}`
       : type === "teams" ? `teams:${competition}`
       : type === "h2h" ? `h2h-v5:${teamId}:${opponentId}` : `team-form:${teamId}:${limit}`;
 
