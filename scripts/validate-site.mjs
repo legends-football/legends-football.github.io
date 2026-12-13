@@ -79,7 +79,7 @@ const wikipediaFunction = readFileSync(wikipediaFunctionPath, 'utf8');
 for (const token of ['man-city', 'real-madrid', 'barcelona', 'Api-User-Agent', 'honoursSection', 'football_cache']) {
   if (!wikipediaFunction.includes(token)) throw new Error('Wikipedia integration is missing required behavior: ' + token);
 }
-for (const token of ['WIKIPEDIA_CLUB_KEYS', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'CC']) {
+for (const token of ['WIKIPEDIA_CLUB_KEYS', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
   if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
 }
 if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=43')) {
