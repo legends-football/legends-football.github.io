@@ -124,7 +124,7 @@ function parseSections(html: string) {
     const text = plainText(chunk.replace(/<h[2-6][^>]*>[\s\S]*?<\/h[2-6]>/i, " "));
     if (text.length > 35) sections.push({ heading, text: text.slice(0, 2600) });
   }
-  return sections.slice(0, 14);
+  return sections.slice(0, 30);
 }
 async function readCache(key: string) {
   if (!SUPABASE_URL || !SERVICE_ROLE_KEY) return { fresh: null, stale: null };
@@ -215,7 +215,7 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
     updatedAt: page?.latest?.timestamp || summary?.timestamp || null,
     license: page?.license || null,
     summary: (summary.extract || intro).slice(0, 2200),
-    sections: sections.slice(0, 14),
+    sections: sections.slice(0, 20),
     honoursSection: honours ? { heading: honours.heading, text: honours.text.slice(0, 4200) } : null,
     fullArticleAvailable: !!html,
     fetchedAt: new Date().toISOString(),
