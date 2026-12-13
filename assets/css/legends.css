@@ -1010,3 +1010,42 @@ img[loading="lazy"]{content-visibility:auto}
 
 /* Recent form and Wikipedia trophy archive polish */
 #lf-team-form .lf-form-section{padding:18px;margin-top:18px;border:1px solid rgba(151,190,211,.14);border-radius:18px;background:linear-gradient(145deg,rgba(17,38,59,.55),rgba(8,19,32,.4))}#lf-team-form .lf-form-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:13px}#lf-team-form .lf-form-section-head h3{margin:0;color:#f0d9a8;font-size:16px}#lf-team-form .lf-form-section-head p{margin:4px 0 0;color:#91a7b9;font-size:10px}#lf-team-form .lf-form-dots{display:flex;gap:5px;direction:ltr}#lf-team-form .lf-form-dot{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;font-size:10px;font-weight:900;color:#b7c8d5;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}#lf-team-form .lf-form-dot.win{color:#91e3bb;background:rgba(80,194,133,.13);border-color:rgba(80,194,133,.25)}#lf-team-form .lf-form-dot.loss{color:#ff9b9b;background:rgba(230,93,93,.12);border-color:rgba(230,93,93,.25)}#lf-team-form .lf-form-dot.draw{color:#f1d69a;background:rgba(226,194,113,.12);border-color:rgba(226,194,113,.25)}#lf-team-form .lf-upcoming-count{padding:6px 10px;border:1px solid rgba(112,228,215,.2);border-radius:999px;color:#8de8dc;background:rgba(112,228,215,.06);font-size:10px}#lf-team-form .lf-form-card{transition:transform .2s ease,border-color .2s ease}#lf-team-form .lf-form-card:hover{transform:translateY(-2px);border-color:rgba(112,228,215,.28)}.wiki-honours-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}.wiki-honours-heading b{color:#f0d9a8}.wiki-honours-heading span{font-size:11px;color:var(--muted)}.wiki-honours-item{margin:8px 0;border:1px solid rgba(117,185,239,.17);border-radius:12px;background:rgba(117,185,239,.035);overflow:hidden}.wiki-honours-item summary{padding:11px 13px;cursor:pointer;font-weight:800;color:#d8e9f2}.wiki-honours-item p{padding:0 13px 12px;margin:0;white-space:pre-line;line-height:1.9;font-size:12px;color:#aebfce;max-height:380px;overflow:auto}@media(max-width:600px){#lf-team-form .lf-form-section{padding:12px}#lf-team-form .lf-form-section-head{align-items:flex-start}}
+
+/* Refined competition logo cards, league table and recent-form dashboard */
+#live-center .lf-competition-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#live-center .lf-comp-card{min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:14px 10px;border:1px solid rgba(147,180,205,.17);border-radius:18px;text-decoration:none;color:var(--text,#edf5fb);background:linear-gradient(145deg,rgba(21,42,63,.86),rgba(9,22,36,.94));position:relative;overflow:hidden;isolation:isolate;transition:transform .24s ease,border-color .24s ease,box-shadow .24s ease}
+#live-center .lf-comp-card:before{content:"";position:absolute;inset:-70% auto -70% -40%;width:45%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);transform:rotate(22deg);animation:lf-logo-shimmer 5.5s ease-in-out infinite;z-index:-1;pointer-events:none}
+#live-center .lf-comp-card:hover{transform:translateY(-4px);border-color:rgba(112,228,215,.48);box-shadow:0 12px 30px rgba(0,0,0,.2)}
+#live-center .lf-comp-logo-wrap{width:100%;height:68px;display:flex;align-items:center;justify-content:center;padding:8px 13px;border-radius:12px;background:rgba(255,255,255,.96);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+#live-center .lf-comp-logo-wrap img{display:block;max-width:100%;max-height:52px;width:auto;height:auto;object-fit:contain}
+#live-center .lf-comp-laliga .lf-comp-logo-wrap img,#live-center .lf-comp-seriea .lf-comp-logo-wrap img{max-height:58px}
+#live-center .lf-comp-card>span:not(.lf-comp-logo-wrap){font-size:13px;font-weight:800}
+#live-center .lf-comp-card strong{font-size:9px;letter-spacing:1.6px;color:#8edbd7}
+#lf-standings .lf-standings-scroll{width:100%;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;-webkit-overflow-scrolling:touch;border-radius:14px}
+#lf-standings .lf-standings-table{min-width:790px;width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#lf-standings .lf-standings-table th{position:sticky;top:0;background:#102338;color:#a8c0d0;font-size:11px;white-space:nowrap;padding:12px 10px}
+#lf-standings .lf-standings-table td{padding:10px 9px;border-bottom:1px solid rgba(143,174,197,.1);text-align:center;white-space:nowrap;font-size:12px}
+#lf-standings .lf-standings-table tr:hover td{background:rgba(112,228,215,.045)}
+#lf-standings .lf-standings-table .lf-table-leader td{background:rgba(112,228,215,.055)}
+#lf-standings .lf-table-rank{display:inline-grid;place-items:center;min-width:25px;height:25px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:900}
+#lf-standings .lf-table-points{color:#f2d89d;font-size:14px}
+#lf-standings .lf-table-gd{direction:ltr;color:#a8c9d6}
+#lf-standings .lf-table-form{display:inline-flex;gap:3px;direction:ltr}
+#lf-standings .lf-table-form i,.lf-form-dot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;font-style:normal;font-size:9px;font-weight:900;background:rgba(255,255,255,.08);color:#c3d1dc}
+#lf-standings .lf-table-form i.win,.lf-form-dot.win{background:rgba(69,190,126,.18);color:#8ce2b2}
+#lf-standings .lf-table-form i.loss,.lf-form-dot.loss{background:rgba(226,91,91,.18);color:#ffaaaa}
+#lf-standings .lf-table-form i.draw,.lf-form-dot.draw{background:rgba(226,190,96,.18);color:#f1d89b}
+#lf-team-form .lf-form-section{padding:17px;margin-top:16px;border:1px solid rgba(151,190,211,.14);border-radius:18px;background:linear-gradient(145deg,rgba(17,38,59,.55),rgba(8,19,32,.4))}
+#lf-team-form .lf-form-section-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#lf-team-form .lf-form-section-head h3{margin:0;color:#f0d9a8;font-size:16px}
+#lf-team-form .lf-form-section-head p{margin:4px 0 0;color:#91a7b9;font-size:10px}
+#lf-team-form .lf-form-summary{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+#lf-team-form .lf-form-summary-dots{display:flex;gap:4px;direction:ltr}
+#lf-team-form .lf-form-summary-stats{display:flex;gap:8px;flex-wrap:wrap;color:#a9bdcc;font-size:10px}
+#lf-team-form .lf-form-summary-stats b{color:#f2d89d}
+#lf-team-form .lf-upcoming-count{padding:6px 10px;border:1px solid rgba(112,228,215,.2);border-radius:999px;color:#8de8dc;background:rgba(112,228,215,.06);font-size:10px}
+#lf-team-form .lf-form-card{transition:transform .2s ease,border-color .2s ease}
+#lf-team-form .lf-form-card:hover{transform:translateY(-2px);border-color:rgba(112,228,215,.28)}
+@keyframes lf-logo-shimmer{0%,68%,100%{transform:translateX(-20%) rotate(22deg);opacity:0}76%{opacity:.9}90%{transform:translateX(370%) rotate(22deg);opacity:0}}
+@media(max-width:620px){#lf-team-form .lf-form-section{padding:12px}#lf-team-form .lf-form-section-head{align-items:flex-start;flex-direction:column}#lf-team-form .lf-form-summary{justify-content:flex-start}#live-center .lf-comp-card{min-height:132px}}
+@media(prefers-reduced-motion:reduce){#live-center .lf-comp-card:before{animation:none}}
