@@ -864,3 +864,19 @@ img{ image-rendering:auto }
 
 /* Player portraits in the legends bank */
 .lv-avatar{position:relative;overflow:hidden}.lv-avatar img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}
+
+/* Wikipedia-powered club dossier pilot */
+.wiki-dossier{border-color:rgba(117,185,239,.24);background:linear-gradient(145deg,rgba(117,185,239,.055),transparent 72%)}
+.wiki-dossier .wiki-summary{font-size:.98rem;line-height:2.05;color:var(--text);white-space:pre-line}
+.wiki-loading{color:var(--muted)}
+.wiki-more{display:grid;gap:8px;margin-top:16px}
+.wiki-more>b,.wiki-honours-source>b{font-size:.88rem;color:var(--gold)}
+.wiki-section{border:1px solid var(--line);border-radius:12px;padding:10px 13px;background:rgba(255,255,255,.025)}
+.wiki-section summary{cursor:pointer;font-weight:700;color:var(--text)}
+.wiki-section p,.wiki-honours-source p{margin:10px 0 0;white-space:pre-line;line-height:1.95;color:var(--muted);font-size:.9rem}
+.wiki-attribution{display:grid;gap:5px;margin-top:15px;padding-top:12px;border-top:1px solid var(--line)}
+.wiki-attribution>a,.wiki-attribution a,.wiki-honours-source a{color:var(--blue);font-weight:700;text-decoration:none}
+.wiki-attribution small{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+.wiki-honours-source{display:grid;gap:8px;margin:12px 0 4px;padding:13px 15px;border:1px solid rgba(117,185,239,.2);border-radius:14px;background:rgba(117,185,239,.045);font-size:.86rem;line-height:1.9}
+.wiki-honours-source span{color:var(--muted)}
+.wiki-honours-source p{max-height:300px;overflow:auto;white-space:pre-line}

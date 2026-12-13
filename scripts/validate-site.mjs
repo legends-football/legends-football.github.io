@@ -73,6 +73,18 @@ const clubApp = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
 for (const [label, source] of [['account favorites', accountJs], ['club favorites', clubApp]]) {
   if (!source.includes("onConflict:'user_id,entity_type,entity_key',ignoreDuplicates:true")) throw new Error(label + ' must use the canonical unique favorite key');
 }
+const wikipediaFunctionPath = resolve(root, 'supabase/functions/club-wikipedia/index.ts');
+if (!existsSync(wikipediaFunctionPath)) throw new Error('Wikipedia club dossier Edge Function source is missing');
+const wikipediaFunction = readFileSync(wikipediaFunctionPath, 'utf8');
+for (const token of ['man-city', 'real-madrid', 'barcelona', 'Api-User-Agent', 'honoursSection', 'football_cache']) {
+  if (!wikipediaFunction.includes(token)) throw new Error('Wikipedia integration is missing required behavior: ' + token);
+}
+for (const token of ['WIKIPEDIA_CLUB_KEYS', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
+  if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
+}
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=43')) {
+  throw new Error('Club dossier script cache-bust version was not updated');
+}
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
