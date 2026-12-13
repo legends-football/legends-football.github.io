@@ -61,11 +61,11 @@ if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
 const clubAppSource = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
-if (!clubAppSource.includes("verified=!/(?:not[- ]?audited|pending|unverified)/i.test(status)&&/verified|audited/i.test(status)")) {
-  throw new Error('Unverified and pending dossier statuses must never be treated as verified');
+if (!clubAppSource.includes("explicitlyUnverified=/(?:not[- ]?audited|unverified)/i.test(status),hasVerified=/(?:verified|audited)/i.test(status),hasPending=/pending/i.test(status)")) {
+  throw new Error('Dossier verification state must distinguish verified, partial, and unverified data');
 }
-const honoursVerified = status => !/(?:not[- ]?audited|unverified)/i.test(status) && /verified|audited/i.test(status);
-if (honoursVerified('not-audited') || honoursVerified('unverified') || !honoursVerified('pending-source-audit') || !honoursVerified('major honours verified from official club source')) {
+const honoursVerified = status => !/(?:not[- ]?audited|pending|unverified)/i.test(status) && /verified|audited/i.test(status);
+if (honoursVerified('not-audited') || honoursVerified('pending-source-audit') || honoursVerified('unverified') || !honoursVerified('major honours verified from official club source')) {
   throw new Error('Honours verification status regression');
 }
 const accountJs = readFileSync(resolve(root, 'assets/js/account.js'), 'utf8');
