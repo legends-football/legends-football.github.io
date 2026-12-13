@@ -62,11 +62,11 @@ const liveFunctionPath = resolve(root, 'supabase/functions/live-football/index.t
 if (!existsSync(liveFunctionPath)) throw new Error('Live football Edge Function source is missing from the repository');
 const liveFunction = readFileSync(liveFunctionPath, 'utf8');
 if (!liveFunction.includes('"X-Unfold-Lineups": "true"')) throw new Error('Match detail requests must unfold official lineups from the provider');
-if (!liveFunction.includes('match-v2:')) throw new Error('Match cache key must be versioned when lineup payload shape changes');
+if (!liveFunction.includes('match-v3:')) throw new Error('Match cache key must be versioned when lineup payload shape changes');
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=15')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=16')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -131,7 +131,7 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-
 
 
 const liveRuntimeSource = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
-if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('goalsAgainst') || !liveRuntimeSource.includes('lf-standings-v2:') || !liveRuntimeSource.includes('lf-team-form-v2:')) throw new Error('Enhanced recent form, standings columns or session cache missing');
+if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('lf-standings-v3:') || !liveRuntimeSource.includes('lf-team-form-v2:') || !liveRuntimeSource.includes('function zoneFor') || !liveRuntimeSource.includes('m.score?.fullTime||m.score?.regularTime')) throw new Error('Enhanced recent form, score fallback, standings zones or session cache missing');
 const competitionMarkup = readFileSync(resolve(root, 'index.html'), 'utf8');
 if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.split('upload.wikimedia.org/wikipedia/commons').length - 1) < 6) throw new Error('High-resolution competition marks missing');
 

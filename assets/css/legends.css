@@ -1049,3 +1049,27 @@ img[loading="lazy"]{content-visibility:auto}
 @keyframes lf-logo-shimmer{0%,68%,100%{transform:translateX(-20%) rotate(22deg);opacity:0}76%{opacity:.9}90%{transform:translateX(370%) rotate(22deg);opacity:0}}
 @media(max-width:620px){#lf-team-form .lf-form-section{padding:12px}#lf-team-form .lf-form-section-head{align-items:flex-start;flex-direction:column}#lf-team-form .lf-form-summary{justify-content:flex-start}#live-center .lf-comp-card{min-height:132px}}
 @media(prefers-reduced-motion:reduce){#live-center .lf-comp-card:before{animation:none}}
+
+/* Compact league standings: all key columns fit mobile widths. */
+#lf-standings .lf-standings-scroll{overflow-x:hidden}
+#lf-standings .lf-standings-table{min-width:0;width:100%;table-layout:fixed;font-size:11px}
+#lf-standings .lf-standings-table th,#lf-standings .lf-standings-table td{padding:8px 3px;white-space:nowrap;text-align:center}
+#lf-standings .lf-standings-table th:nth-child(1){width:7%}#lf-standings .lf-standings-table th:nth-child(2){width:31%}
+#lf-standings .lf-standings-table th:nth-child(3),#lf-standings .lf-standings-table th:nth-child(4),#lf-standings .lf-standings-table th:nth-child(5),#lf-standings .lf-standings-table th:nth-child(6){width:7%}
+#lf-standings .lf-standings-table th:nth-child(7){width:10%}#lf-standings .lf-standings-table th:nth-child(8){width:10%}#lf-standings .lf-standings-table th:nth-child(9){width:14%}
+#lf-standings .lf-standings-table td:nth-child(2){text-align:right}
+#lf-standings .lf-standings-team{gap:4px;min-width:0;overflow:hidden;font-size:10px}
+#lf-standings .lf-standings-team img{width:17px;height:17px;flex:0 0 17px}
+#lf-standings .lf-standings-team span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#lf-standings .lf-table-rank{min-width:19px;height:19px;font-size:10px}
+#lf-standings .lf-table-form{gap:2px}#lf-standings .lf-table-form i{width:16px;height:16px;font-size:8px}
+#lf-standings .lf-zone-ucl td:first-child{box-shadow:inset -3px 0 #55c99b}
+#lf-standings .lf-zone-europa td:first-child{box-shadow:inset -3px 0 #65a9ef}
+#lf-standings .lf-zone-conference td:first-child{box-shadow:inset -3px 0 #b58cff}
+#lf-standings .lf-zone-relegation td:first-child{box-shadow:inset -3px 0 #ef737d}
+#lf-standings .lf-zone-relegation-playoff td:first-child{box-shadow:inset -3px 0 #e6b65f}
+#lf-standings .lf-zone-legend{display:flex;flex-wrap:wrap;gap:7px 12px;padding:10px 3px 2px;color:#9fb1c1;font-size:9px}
+#lf-standings .lf-zone-legend span:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;margin-left:5px;background:#55c99b}
+#lf-standings .lf-zone-legend .europa:before{background:#65a9ef}#lf-standings .lf-zone-legend .conference:before{background:#b58cff}
+#lf-standings .lf-zone-legend .relegation:before{background:#ef737d}#lf-standings .lf-zone-legend .relegation-playoff:before{background:#e6b65f}
+@media(max-width:390px){#lf-standings .lf-standings-table th,#lf-standings .lf-standings-table td{padding:7px 1px;font-size:9px}#lf-standings .lf-standings-team{font-size:9px}#lf-standings .lf-table-form i{width:14px;height:14px}}
