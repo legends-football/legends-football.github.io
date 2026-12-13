@@ -60,6 +60,14 @@ const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'ut
 if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
+const clubAppSource = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
+if (!clubAppSource.includes("verified=!/(?:not[- ]?audited|pending|unverified)/i.test(status)&&/verified|audited/i.test(status)")) {
+  throw new Error('Unverified and pending dossier statuses must never be treated as verified');
+}
+const honoursVerified = status => !/(?:not[- ]?audited|pending|unverified)/i.test(status) && /verified|audited/i.test(status);
+if (honoursVerified('not-audited') || honoursVerified('pending-source-audit') || honoursVerified('unverified') || !honoursVerified('major honours verified from official club source')) {
+  throw new Error('Honours verification status regression');
+}
 const accountJs = readFileSync(resolve(root, 'assets/js/account.js'), 'utf8');
 const clubApp = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
 for (const [label, source] of [['account favorites', accountJs], ['club favorites', clubApp]]) {
