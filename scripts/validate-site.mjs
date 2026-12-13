@@ -79,6 +79,8 @@ const wikipediaFunction = readFileSync(wikipediaFunctionPath, 'utf8');
 for (const token of ['Api-User-Agent', 'honoursSection', 'football_cache', 'const CLUBS:', 'wiki:v2:']) {
   if (!wikipediaFunction.includes(token)) throw new Error('Wikipedia integration is missing required behavior: ' + token);
 }
+const wikiNameKeys = clubs.map(c => String(c.en || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, ''));
+if (new Set(wikiNameKeys).size !== wikiNameKeys.length) throw new Error('Wikipedia name-key collisions exist in the active club registry');
 const activeClubIds = new Set(clubs.map(c => String(c.id)));
 for (const id of activeClubIds) {
   if (!wikipediaFunction.includes('"' + id + '": { enTitle:')) throw new Error('Wikipedia source map is missing active club id: ' + id);
