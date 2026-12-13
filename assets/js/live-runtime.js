@@ -188,7 +188,7 @@
  // Public legacy Supabase anon JWT only. Never put service_role or FOOTBALL_DATA_TOKEN here.
  const supabaseAnonKey='sb_publishable_Zo5EYx1Yl5wMGc1GWcQBBA_I-lF9ZDR';
  const $=id=>document.getElementById(id); const list=$('lf-match-list'); if(!list)return;
- let matches=[],filter='all',competitionFilter='all',matchSearch='',busy=false,lastFetch=0,openMatch=null,showAllMatches=false; const detailBusy=new Set(),detailLoaded=new Set(),detailErrors=new Map();
+ let matches=[],filter='all',competitionFilter='all',matchSearch='',busy=false,lastFetch=0,openMatch=null,showAllMatches=false,selectedDay=''; const detailBusy=new Set(),detailLoaded=new Set(),detailErrors=new Map();
  window.LEGENDS_LIVE_MATCHES=matches;
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fa=n=>String(n).replace(/\d/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d]);
@@ -196,9 +196,9 @@
  const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];
  const finishedStates=['FINISHED','AWARDED'];
  const competitionFa={'Premier League':'لیگ برتر انگلیس','La Liga':'لالیگا','Bundesliga':'بوندس‌لیگا','Serie A':'سری آ','Ligue 1':'لیگ ۱ فرانسه','UEFA Champions League':'لیگ قهرمانان اروپا','UEFA Europa League':'لیگ اروپا','UEFA Conference League':'لیگ کنفرانس اروپا'};
- const RESULT_VISIBLE_MS=24*60*60*1000;
- // Finished results expire 24 hours after the provider's final/result update; use kickoff only as a fallback.
- const resultTimestamp=m=>Date.parse(m?.lastUpdated||m?.utcDate||'');
+ const RESULT_VISIBLE_MS=7*24*60*60*1000;
+ // Keep finished fixtures for seven days from kickoff; the rolling window advances automatically.
+ const resultTimestamp=m=>Date.parse(m?.utcDate||m?.lastUpdated||'');
  const isResultStillVisible=m=>{if(!finishedStates.includes(m?.status))return true;const t=resultTimestamp(m);return Number.isFinite(t)&&Date.now()-t<RESULT_VISIBLE_MS;};
  const statusLabel=m=>{const s=m.status||'';if(liveStates.includes(s))return 'زنده'+(s==='EXTRA_TIME'?' · وقت اضافه':s==='PENALTY_SHOOTOUT'?' · ضربات پنالتی':s==='SUSPENDED'?' · متوقف‌شده':m.minute!=null?' · دقیقه '+fa(m.minute):'');if(['FINISHED','AWARDED'].includes(s))return 'پایان بازی';if(s==='POSTPONED')return 'به تعویق افتاده';if(s==='CANCELLED')return 'لغو شده';return m.utcDate?new Date(m.utcDate).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'برنامه‌ریزی‌شده'};
 
@@ -235,6 +235,15 @@
   const lineup=hasLineup?'<section class="lf-lineups"><div class="lf-section-title"><b>ترکیب رسمی و آرایش تاکتیکی</b><span>فقط اطلاعات اعلام‌شده از سوی منبع</span></div><div class="lf-pitch" role="group" aria-label="نمایش آرایش بازیکنان در زمین">'+renderPitchTeam(away,'away')+'<div class="lf-pitch-midline"><span>LEGENDS MATCHDAY</span></div>'+renderPitchTeam(home,'home')+'</div><div class="lf-lineup-summaries">'+teams.map(renderLineupSummary).join('')+'</div></section>':'<section class="lf-lineups"><div class="lf-section-title"><b>ترکیب مسابقه</b></div><p class="lf-no-data lf-lineup-unavailable">ترکیب رسمی این مسابقه در دادهٔ فعلی منبع در دسترس نیست. هیچ ترکیب حدسی نمایش داده نمی‌شود.</p></section>';
   return '<section class="lf-details">'+(err?'<p class="lf-no-data">'+esc(err)+'</p>':'')+'<div class="lf-detail-head"><b>گزارش مسابقه</b><span>'+esc(m.competition?.name||m.competition?.code||'مسابقه')+'</span></div>'+(facts.length?'<div class="lf-detail-grid">'+facts.map(x=>'<div class="lf-detail-item"><small>'+esc(x[0])+'</small><strong>'+esc(x[1])+'</strong></div>').join('')+'</div>':'<p class="lf-no-data">اطلاعات تکمیلی عمومی در منبع ثبت نشده است.</p>')+halfTime+lineup+matchEvents(m)+'</section>';
  }
+ const tehranDayKey=value=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(value));
+ const todayKey=()=>tehranDayKey(Date.now());
+ const shiftDay=(offset)=>{const [y,m,d]=todayKey().split('-').map(Number);return new Date(Date.UTC(y,m-1,d+offset,12)).toISOString().slice(0,10)};
+ function renderDayStrip(){
+  const root=$('lf-day-strip');if(!root)return;
+  const today=todayKey();if(!selectedDay)selectedDay=today;
+  const days=Array.from({length:7},(_,i)=>{const key=shiftDay(i-6);const date=new Date(key+'T12:00:00Z');return {key,label:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',weekday:'short'}).format(date),number:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',day:'numeric'}).format(date),month:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',month:'short'}).format(date)}});
+  root.innerHTML=days.map(d=>'<button type="button" class="lf-day-chip '+(selectedDay===d.key?'active':'')+'" data-day="'+d.key+'" aria-pressed="'+(selectedDay===d.key)+'"><span>'+d.label+'</span><b>'+d.number+'</b><small>'+d.month+'</small></button>').join('')+'<button type="button" class="lf-day-chip lf-upcoming-chip '+(selectedDay==='upcoming'?'active':'')+'" data-day="upcoming" aria-pressed="'+(selectedDay==='upcoming')+'"><span>برنامه</span><b>آینده</b><small>پیش‌رو</small></button>';
+ }
  function updateMatchSummary(all){
   const live=all.filter(m=>liveStates.includes(m.status)).length,finished=all.filter(m=>finishedStates.includes(m.status)).length,scheduled=all.length-live-finished;
   const todayKey=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
@@ -249,12 +258,13 @@
   select.innerHTML='<option value="all">همه رقابت‌ها</option>'+Array.from(choices.entries()).sort((a,b)=>a[1].localeCompare(b[1],'fa')).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');select.value=competitionFilter;
  }
  function render(){
-  matches=matches.filter(isResultStillVisible);window.LEGENDS_LIVE_MATCHES=matches;updateMatchSummary(matches);updateCompetitionOptions(matches);
+  matches=matches.filter(isResultStillVisible);window.LEGENDS_LIVE_MATCHES=matches;renderDayStrip();updateMatchSummary(matches);updateCompetitionOptions(matches);
   const query=matchSearch.trim().toLocaleLowerCase();
   const arr=matches.filter(m=>{
    const stateOk=filter==='all'||(filter==='live'?liveStates.includes(m.status):filter==='finished'?finishedStates.includes(m.status):!liveStates.includes(m.status)&&!finishedStates.includes(m.status));
+   const matchDay=m.utcDate?tehranDayKey(m.utcDate):'';const dayOk=selectedDay==='upcoming'?matchDay>todayKey():matchDay===selectedDay;
    const compKey=m.competition?.code||m.competition?.name||'other',compOk=competitionFilter==='all'||compKey===competitionFilter;
-   const names=[m.homeTeam?.name,m.awayTeam?.name,m.competition?.name,m.competition?.code].join(' ').toLocaleLowerCase();return stateOk&&compOk&&(!query||names.includes(query));
+   const names=[m.homeTeam?.name,m.awayTeam?.name,m.competition?.name,m.competition?.code].join(' ').toLocaleLowerCase();return stateOk&&dayOk&&compOk&&(!query||names.includes(query));
   });
   if(!arr.length){list.innerHTML='<div class="live-empty">'+(matches.length?'با این فیلترها مسابقه‌ای پیدا نشد.':'فهرست مسابقات از منبع خالی برگشت؛ اتصال برقرار است اما داده‌ای برای این بازه دریافت نشده است.')+'</div>';return;}
   const visible=showAllMatches?arr:arr.slice(0,15);
@@ -266,7 +276,7 @@
  }
  async function load(force=false){if(busy)return;if(!force&&Date.now()-lastFetch<30000)return;busy=true;const btn=$('lf-refresh');btn.disabled=true;$('lf-live-status').textContent='در حال دریافت داده…';try{if(!supabaseAnonKey||supabaseAnonKey==='PASTE_YOUR_LEGACY_ANON_KEY_HERE')throw new Error('برای اتصال، کلید anon قدیمی Supabase را در تنظیم supabaseAnonKey وارد کن.');const r=await window.LEGENDS_API_FETCH(endpoint,{headers:{'Accept':'application/json','apikey':supabaseAnonKey},cache:'no-store'});if(!r.ok)throw new Error(r.status===401||r.status===403?'تابع live-football هنوز دسترسی عمومی خواندن ندارد؛ تنظیم Verify JWT را بررسی کن.':'خطای دریافت اطلاعات ('+r.status+')');const data=await r.json();if(!Array.isArray(data.matches))throw new Error(data.error||'پاسخ منبع معتبر نیست.');matches=data.matches.filter(isResultStillVisible);window.LEGENDS_LIVE_MATCHES=matches;window.dispatchEvent(new CustomEvent('legends-live-matches-updated',{detail:{matches}}));lastFetch=Date.now();render();$('lf-live-status').textContent='اتصال برقرار · '+fa(matches.length)+' مسابقه';$('lf-updated').textContent='آخرین بررسی: '+new Date().toLocaleString('fa-IR')+' · داده‌ها ممکن است تأخیر داشته باشند.';}catch(e){$('lf-live-status').textContent='اتصال برقرار نشد';if(!matches.length)list.innerHTML='<div class="live-empty">'+esc(e.message||'خطای اتصال')+'<br>برای فعال‌سازی، راهنمای تنظیم Supabase و کلید API را اجرا کن.</div>';else $('lf-updated').textContent='به‌روزرسانی ناموفق؛ آخرین دادهٔ دریافت‌شده حفظ شد.';}finally{busy=false;btn.disabled=false}}
  list.addEventListener('click',async e=>{const more=e.target.closest('[data-show-more]');if(more){showAllMatches=!showAllMatches;render();return;}const b=e.target.closest('[data-match]');if(!b)return;const id=b.dataset.match;openMatch=openMatch===id?null:id;render();if(openMatch!==id||detailLoaded.has(id)||detailBusy.has(id))return;detailBusy.add(id);render();try{const r=await window.LEGENDS_API_FETCH(endpoint+'?type=match&matchId='+encodeURIComponent(id),{headers:{'Accept':'application/json','apikey':supabaseAnonKey},cache:'no-store'});if(!r.ok)throw new Error('جزئیات مسابقه از منبع دریافت نشد ('+r.status+')');const data=await r.json();if(!data.match)throw new Error(data.error||'پاسخ جزئیات مسابقه معتبر نیست.');const index=matches.findIndex(x=>String(x.id)===id);if(index>=0)matches[index]={...matches[index],...data.match};detailLoaded.add(id);detailErrors.delete(id);window.LEGENDS_LIVE_MATCHES=matches;window.dispatchEvent(new CustomEvent('legends-live-matches-updated',{detail:{matches}}));}catch(err){detailErrors.set(id,err.message||'دریافت جزئیات ناموفق بود.');}finally{detailBusy.delete(id);render();}});
- $('lf-refresh').addEventListener('click',()=>load(true));$('lf-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;showAllMatches=false;$('lf-tabs').querySelectorAll('.live-tab').forEach(x=>x.classList.toggle('active',x===b));render()});$('lf-competition-filter')?.addEventListener('change',e=>{competitionFilter=e.target.value;showAllMatches=false;render()});$('lf-match-search')?.addEventListener('input',e=>{matchSearch=e.target.value||'';showAllMatches=false;render()});load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
+ $('lf-day-strip')?.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDay=b.dataset.day;showAllMatches=false;render()}); $('lf-refresh').addEventListener('click',()=>load(true));$('lf-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;showAllMatches=false;$('lf-tabs').querySelectorAll('.live-tab').forEach(x=>x.classList.toggle('active',x===b));render()});$('lf-competition-filter')?.addEventListener('change',e=>{competitionFilter=e.target.value;showAllMatches=false;render()});$('lf-match-search')?.addEventListener('input',e=>{matchSearch=e.target.value||'';showAllMatches=false;render()});load(true);setInterval(()=>{if(!document.hidden)load(false)},120000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 })();
 
 /* Source block 13 */
