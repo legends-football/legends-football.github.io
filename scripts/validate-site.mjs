@@ -108,8 +108,8 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
 
-const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
-if (!liveRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !liveRuntime.includes('data-day') || !liveRuntime.includes("selectedDay==='upcoming'")) {
+const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
   throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
 }
 const liveFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
@@ -119,7 +119,7 @@ if (!liveFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
 for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
   if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
-if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !liveRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
+if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
 }
 if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=7')) {
   throw new Error('Site feature cache-bust version was not updated');
