@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v2:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=13')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=14')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -128,5 +128,11 @@ if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime
 if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=8')) {
   throw new Error('Site feature cache-bust version was not updated');
 }
+
+
+const liveRuntimeSource = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!liveRuntimeSource.includes('lf-form-summary-stats') || !liveRuntimeSource.includes('lf-table-form') || !liveRuntimeSource.includes('goalsAgainst') || !liveRuntimeSource.includes('lf-standings-v2:') || !liveRuntimeSource.includes('lf-team-form-v2:')) throw new Error('Enhanced recent form, standings columns or session cache missing');
+const competitionMarkup = readFileSync(resolve(root, 'index.html'), 'utf8');
+if (!competitionMarkup.includes('upload.wikimedia.org/wikipedia/commons/b/bf/Pl-logo-light.svg') || !competitionMarkup.includes('lf-comp-logo-wrap') || (competitionMarkup.match(/upload\\.wikimedia\\.org\\/wikipedia\\/commons/g)||[]).length < 6) throw new Error('High-resolution competition marks missing');
 
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
