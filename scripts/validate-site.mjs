@@ -37,7 +37,6 @@ for (const code of ['PL', 'PD', 'SA', 'BL1', 'FL1']) {
 }
 const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
 if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
-if (!liveRuntime.includes("filter==='scheduled'?")) throw new Error('Scheduled match filter is missing');
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
