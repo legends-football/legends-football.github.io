@@ -89,7 +89,7 @@ async function loadClubForm(c){
  try{
   const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/live-football?type=team-form&teamId='+providerId+'&limit=5';
   const key='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1ya2Nhcmprd21pb2xqdmRzYnBsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI2NTExNTIsImV4cCI6MjEwODIyNzE1Mn0.GCm3HeuqtdLvjVjRmc1zf6PFSMdS_ahhjPi8Exrx-VU';
-  const response=await window.LEGENDS_API_FETCH(endpoint,{headers:{Accept:'application/json',apikey:key,Authorization:'Bearer '+key},cache:'no-store'});
+  const response=await window.LEGENDS_API_FETCH(endpoint,{headers:{Accept:'application/json',apikey:key,Authorization:'Bearer '+key},cache:'force-cache'});
   if(!response.ok)throw new Error('دریافت فرم تیم ناموفق بود ('+response.status+')');
   const data=await response.json();if(!Array.isArray(data.matches))throw new Error(data.error||'پاسخ سرویس معتبر نیست.');
   CLUB_FORM_CACHE.set(providerId,{at:Date.now(),data});if(host.dataset.clubId===String(c.id))paintClubForm(host,data,providerId);
@@ -259,8 +259,9 @@ function loadClubWikipedia(c){
    const updated=data.updatedAt?' · آخرین ویرایش: '+esc(String(data.updatedAt).replace('T',' ').replace('Z',' UTC')):'';
    const license=data.license?.title||'مجوز محتوای ویکی‌پدیا';
    panel.innerHTML='<div class="dossier-kicker">WIKIPEDIA · '+esc(data.language==='fa'?'فارسی':'English')+'</div><h3>'+esc(data.title||'مقاله باشگاه')+'</h3><p class="wiki-summary">'+esc(data.summary||'برای این مقاله خلاصه‌ای در دسترس نیست.')+'</p>'+(sectionHtml?'<div class="wiki-more"><b>بخش‌های بیشتر مقاله</b>'+sectionHtml+'</div>':'')+'<div class="wiki-attribution">'+(pageUrl?'<a href="'+esc(pageUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده مقاله در ویکی‌پدیا ↗</a>':'')+'<small>محتوا از مشارکت‌کنندگان ویکی‌پدیا'+revision+updated+'</small><small>مجوز: '+esc(license)+(licenseUrl?' · <a href="'+esc(licenseUrl)+'" target="_blank" rel="noopener noreferrer">جزئیات مجوز</a>':'')+'</small><small>وضعیت دریافت: '+esc(data.cacheStatus||'دریافت شد')+(data.cacheStatus==='STALE'?' · نسخه ذخیره‌شده':'')+'</small></div>';
-   if(data.honoursSection){
-    honoursPanel.innerHTML='<b>بخش افتخارات در ویکی‌پدیا · '+esc(data.honoursSection.heading)+'</b><p>'+esc(data.honoursSection.text)+'</p><span>این متن منبع تکمیلی است؛ شمارش قطعی جام‌ها و سال‌ها در کارت‌های بالا فقط پس از تطبیق با آرشیو رسمی ثبت می‌شود.</span>'+(pageUrl?'<a href="'+esc(pageUrl)+'" target="_blank" rel="noopener noreferrer">بررسی متن کامل و منبع جام‌ها ↗</a>':'');
+   const wikiHonours=Array.isArray(data.honoursSections)&&data.honoursSections.length?data.honoursSections:(data.honoursSection?[data.honoursSection]:[]);
+   if(wikiHonours.length){
+    honoursPanel.innerHTML='<div class="wiki-honours-heading"><b>آرشیو افتخارات از ویکی‌پدیا</b><span>بخش‌های منتخب مقالهٔ همین باشگاه</span></div>'+wikiHonours.map((section,index)=>'<details class="wiki-honours-item" '+(index===0?'open':'')+'><summary>'+esc(section.heading||'افتخارات')+'</summary><p>'+esc(section.text||'')+'</p></details>').join('')+'<span>این اطلاعات مستقیماً از متن مقاله استخراج شده‌اند؛ تعدادهای موجود در کارت‌های جام با داده‌های ساختاری سایت یکی نشده‌اند تا از تبدیل متن مبهم به آمار قطعی جلوگیری شود.</span>'+(pageUrl?'<a href="'+esc(pageUrl)+'" target="_blank" rel="noopener noreferrer">مشاهده منبع کامل ویکی‌پدیا ↗</a>':'');
    }else{
     honoursPanel.innerHTML='<span>در نسخه دریافت‌شده، بخش مستقلی با عنوان افتخارات یا جام‌ها پیدا نشد؛ برای بررسی تاریخچه جام‌ها به مقاله اصلی مراجعه کن.</span>'+(pageUrl?'<a href="'+esc(pageUrl)+'" target="_blank" rel="noopener noreferrer">منبع ویکی‌پدیا ↗</a>':'');
    }

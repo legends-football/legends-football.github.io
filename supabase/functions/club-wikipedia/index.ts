@@ -89,7 +89,7 @@ const TTL = 12 * 60 * 60 * 1000;
 function json(body: unknown, status = 200, extra: Record<string,string> = {}) {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", ...extra },
+    headers: { ...corsHeaders, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=300, stale-while-revalidate=43200", ...extra },
   });
 }
 function decodeEntities(value: string) {
@@ -204,7 +204,7 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
   const html = typeof page?.html === "string" ? page.html : "";
   const sections = html ? parseSections(html) : [];
   const intro = sections.find(s => s.heading === "معرفی")?.text || sections[0]?.text || summary.extract || "";
-  const honours = sections.find(s => /honou?rs?|trophies|titles|achievements|cup history|افتخارات|جام‌ها|قهرمانی‌ها/i.test(s.heading)) || null;
+  const honoursSections = sections.filter(s => /honou?rs?|trophies|titles|achievements|cup history|major honours|domestic honours|international honours|افتخارات|جام|قهرمانی|عناوین/i.test(s.heading)).slice(0, 5);
   const pageUrl = summary?.content_urls?.desktop?.page || ("https://" + language + ".wikipedia.org/wiki/" + encodeURIComponent(title.replace(/ /g, "_")));
   return {
     club: clubKey,
@@ -216,7 +216,7 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
     license: page?.license || null,
     summary: (summary.extract || intro).slice(0, 2200),
     sections: sections.slice(0, 20),
-    honoursSection: honours ? { heading: honours.heading, text: honours.text.slice(0, 4200) } : null,
+    honoursSection: honoursSections[0] ? { heading: honoursSections[0].heading, text: honoursSections[0].text.slice(0, 4200) } : null,\n    honoursSections: honoursSections.map(section => ({ heading: section.heading, text: section.text.slice(0, 4200) })),
     fullArticleAvailable: !!html,
     fetchedAt: new Date().toISOString(),
   };

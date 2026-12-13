@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v2:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=12')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=13')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -102,7 +102,7 @@ if (activeClubIds.size !== 72) throw new Error('Expected 72 active clubs in the 
 for (const token of ['WIKIPEDIA_CLUB_KEYS=Object.fromEntries(CLUBS.map', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
   if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=44')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=45')) {
   throw new Error('Club dossier script cache-bust version was not updated');
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
@@ -112,16 +112,20 @@ const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'),
 if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
   throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
 }
+if (!sevenDayRuntime.includes('saturdayOffset=(weekday+1)%7')) throw new Error('Matchday day strip must start on Saturday');
 const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
 if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000') || !sevenDayFunction.includes('const pastUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('const futureUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('Promise.all([')) {
   throw new Error('Live football provider must fetch the seven-day history and future schedule in separate API-safe windows');
 }
+const wikiFunctionSource = readFileSync(resolve(root, 'supabase/functions/club-wikipedia/index.ts'), 'utf8');
+if (!wikiFunctionSource.includes('honoursSections') || !wikiFunctionSource.includes('stale-while-revalidate=43200')) throw new Error('Wikipedia honours extraction or cache policy is missing');
+if (!clubAppSource.includes('wikiHonours.map') || !clubAppSource.includes("cache:'force-cache'")) throw new Error('Club trophy museum must render Wikipedia honours and use HTTP cache');
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
 for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
   if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
 if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=7')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=8')) {
   throw new Error('Site feature cache-bust version was not updated');
 }
 

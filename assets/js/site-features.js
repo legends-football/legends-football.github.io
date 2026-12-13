@@ -178,13 +178,13 @@ function observeLegendImages(){
 }
 const WIKI_ARCHIVE_CACHE=new Map();
 async function fetchWikiArchiveArticle(query,faQuery){
- const cacheKey=String(faQuery||query).trim().toLowerCase();if(WIKI_ARCHIVE_CACHE.has(cacheKey))return WIKI_ARCHIVE_CACHE.get(cacheKey);
+ const cacheKey=String(faQuery||query).trim().toLowerCase();if(WIKI_ARCHIVE_CACHE.has(cacheKey))return WIKI_ARCHIVE_CACHE.get(cacheKey);try{const stored=JSON.parse(localStorage.getItem('lf-wiki-archive:'+cacheKey)||'null');if(stored&&stored.expires>Date.now()&&stored.article){WIKI_ARCHIVE_CACHE.set(cacheKey,Promise.resolve(stored.article));return stored.article}}catch(_){}
  const pending=(async()=>{
   const searches=[{lang:'fa',q:faQuery||query},{lang:'en',q:query}];
   for(const item of searches){
    try{
     const searchUrl='https://'+item.lang+'.wikipedia.org/w/rest.php/v1/search/page?q='+encodeURIComponent(item.q)+'&limit=5';
-    const sr=await fetch(searchUrl,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
+    const sr=await fetch(searchUrl,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000),cache:'force-cache'});
     if(!sr.ok)continue;const sd=await sr.json();const page=(sd.pages||[]).find(x=>x.title);if(!page)continue;
     const title=page.title,lang=item.lang,base='https://'+lang+'.wikipedia.org';
     const summaryResponse=await fetch(base+'/api/rest_v1/page/summary/'+encodeURIComponent(title.replace(/ /g,'_')),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(10000)});
@@ -192,7 +192,7 @@ async function fetchWikiArchiveArticle(query,faQuery){
     let sections=[];
     try{
      const parseUrl=base+'/w/api.php?action=parse&page='+encodeURIComponent(title)+'&prop=text&format=json&origin=*';
-     const pr=await fetch(parseUrl,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
+     const pr=await fetch(parseUrl,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000),cache:'force-cache'});
      if(pr.ok){
       const pd=await pr.json(),markup=pd?.parse?.text?.['*']||'',doc=new DOMParser().parseFromString(markup,'text/html');
       const nodes=[...doc.querySelectorAll('h2,h3,h4,p')];let current=null;
@@ -205,7 +205,7 @@ async function fetchWikiArchiveArticle(query,faQuery){
       sections=sections.filter(x=>x.heading&&!/references|external links|see also|منابع|پیوند/i.test(x.heading)).slice(0,6).map(x=>({...x,text:x.text.trim().slice(0,1600)}));
      }
     }catch(_){}
-    return {lang,title,url:summary.content_urls?.desktop?.page||base+'/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),extract:String(summary.extract).slice(0,2400),sections};
+    const article={lang,title,url:summary.content_urls?.desktop?.page||base+'/wiki/'+encodeURIComponent(title.replace(/ /g,'_')),extract:String(summary.extract).slice(0,2400),sections};try{localStorage.setItem('lf-wiki-archive:'+cacheKey,JSON.stringify({expires:Date.now()+12*60*60*1000,article}))}catch(_){}return article;
    }catch(_){}
   }
   throw new Error('مقاله مرتبط در ویکی‌پدیا دریافت نشد.');
