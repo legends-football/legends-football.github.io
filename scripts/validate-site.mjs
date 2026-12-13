@@ -113,8 +113,8 @@ if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sev
   throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
 }
 const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
-if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000')) {
-  throw new Error('Live football provider query must fetch the previous seven days');
+if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000') || !sevenDayFunction.includes('const pastUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('const futureUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('Promise.all([')) {
+  throw new Error('Live football provider must fetch the seven-day history and future schedule in separate API-safe windows');
 }
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
 for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
