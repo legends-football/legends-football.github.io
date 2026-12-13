@@ -168,10 +168,10 @@ const corsHeaders = {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 
 const API_FOOTBALL_LEAGUES: Record<string, number> = { PL: 39, PD: 140, BL1: 78, SA: 135, FL1: 61, CL: 2 };
 function lineupNameKey(value: unknown): string {
-  return String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "")
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/&/g, " and ").replace(/[^a-z0-9 ]/g, " ")
-    .replace(/\\b(football club|club|fc|afc|cf|sc|ac|as|ss|ud|sv|calcio|de|the)\\b/g, " ")
-    .replace(/\\s+/g, " ").trim();
+    .replace(/\b(football club|club|fc|afc|cf|sc|ac|as|ss|ud|sv|calcio|de|the)\b/g, " ")
+    .replace(/\s+/g, " ").trim();
 }
 function lineupNameScore(a: unknown, b: unknown): number {
   const x = lineupNameKey(a), y = lineupNameKey(b);
