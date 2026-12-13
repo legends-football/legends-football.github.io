@@ -195,18 +195,45 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
   const from = new Date(kickoff - 86400000).toISOString().slice(0, 10);
   const to = new Date(kickoff + 86400000).toISOString().slice(0, 10);
   try {
-    const q = new URLSearchParams({ league: String(league), season: String(season), from, to });
-    const response = await fetch("https://v3.football.api-sports.io/fixtures?" + q.toString(), {
-      headers: { "x-apisports-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000),
-    });
-    if (!response.ok) return { ...match, lineupStatus: response.status === 429 ? "rate_limited" : "provider_error" };
-    const payload = await response.json().catch(() => ({}));
-    if (Array.isArray(payload?.errors) && payload.errors.length) {
-      console.warn("API-Football fixture search returned errors", JSON.stringify({ league, season, from, to, errors: payload.errors }));
+    const requestFixtures = async (params: URLSearchParams) => {
+      const r = await fetch("https://v3.football.api-sports.io/fixtures?" + params.toString(), {
+        headers: { "x-apisports-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000),
+      });
+      const p = await r.json().catch(() => ({}));
+      return { response: r, payload: p };
+    };
+    let queryMode = "season";
+    let query = new URLSearchParams({ league: String(league), season: String(season), from, to });
+    let result = await requestFixtures(query);
+    let response = result.response;
+    let payload = result.payload;
+    let candidates = Array.isArray(payload?.response) ? payload.response : [];
+    const primaryHasErrors = Array.isArray(payload?.errors) && payload.errors.length > 0;
+    if (response.status === 429) return { ...match, lineupStatus: "rate_limited" };
+    if (!response.ok && ![400, 403].includes(response.status)) return { ...match, lineupStatus: "provider_error" };
+
+    // Some API-Football plans do not expose every season. Retry once without the
+    // season filter; fixtures supports league + from/to independently.
+    if (!response.ok || primaryHasErrors || candidates.length === 0) {
+      const fallbackQuery = new URLSearchParams({ league: String(league), from, to });
+      result = await requestFixtures(fallbackQuery);
+      response = result.response;
+      payload = result.payload;
+      candidates = Array.isArray(payload?.response) ? payload.response : [];
+      queryMode = "date_range_without_season";
+      console.info("API-Football fixture fallback search", JSON.stringify({
+        league, season, from, to, httpStatus: response.status,
+        results: payload?.results ?? null, candidateCount: candidates.length,
+        errors: payload?.errors ?? null,
+      }));
+    }
+    if (response.status === 429) return { ...match, lineupStatus: "rate_limited" };
+    if (!response.ok || (Array.isArray(payload?.errors) && payload.errors.length)) {
+      console.warn("API-Football fixture search failed", JSON.stringify({ league, season, from, to, queryMode, httpStatus: response.status, errors: payload?.errors ?? null }));
       return { ...match, lineupStatus: "provider_error" };
     }
-    const candidates = Array.isArray(payload?.response) ? payload.response : [];
-    console.info("API-Football fixture search", JSON.stringify({ league, season, from, to, httpStatus: response.status, results: payload?.results ?? null, candidateCount: candidates.length, home: match?.homeTeam?.name, away: match?.awayTeam?.name }));
+    console.info("API-Football fixture search", JSON.stringify({ league, season, from, to, queryMode, httpStatus: response.status, results: payload?.results ?? null, candidateCount: candidates.length, home: match?.homeTeam?.name, away: match?.awayTeam?.name }));
+    if (!candidates.length) return { ...match, lineupStatus: "provider_no_fixtures" };
     const homeName = match?.homeTeam?.name || "", awayName = match?.awayTeam?.name || "";
     const ranked = candidates.map((item: any) => {
       const h = lineupNameScore(homeName, item?.teams?.home?.name), a = lineupNameScore(awayName, item?.teams?.away?.name);
