@@ -216,7 +216,8 @@ async function fetchWiki(clubKey: string, preferredLang: string) {
     license: page?.license || null,
     summary: (summary.extract || intro).slice(0, 2200),
     sections: sections.slice(0, 20),
-    honoursSection: honoursSections[0] ? { heading: honoursSections[0].heading, text: honoursSections[0].text.slice(0, 4200) } : null,\n    honoursSections: honoursSections.map(section => ({ heading: section.heading, text: section.text.slice(0, 4200) })),
+    honoursSection: honoursSections[0] ? { heading: honoursSections[0].heading, text: honoursSections[0].text.slice(0, 4200) } : null,
+    honoursSections: honoursSections.map(section => ({ heading: section.heading, text: section.text.slice(0, 4200) })),
     fullArticleAvailable: !!html,
     fetchedAt: new Date().toISOString(),
   };
