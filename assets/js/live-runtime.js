@@ -206,9 +206,19 @@
  function renderPitchTeam(team,side){
   const lineup=Array.isArray(team?.lineup)?team.lineup:[];
   if(!lineup.length)return '<div class="lf-pitch-half '+side+' lf-pitch-empty"><span>'+esc(team?.name||'تیم')+'</span><small>ترکیب در منبع موجود نیست</small></div>';
-  const grouped={gk:[],def:[],mid:[],fwd:[]};lineup.forEach(p=>grouped[playerGroup(p)].push(p));
-  const order=side==='away'?['gk','def','mid','fwd']:['fwd','mid','def','gk'];
-  const rows=order.filter(k=>grouped[k].length).map(k=>'<div class="lf-pitch-line">'+grouped[k].map(p=>'<div class="lf-pitch-player" title="'+esc((p.position||'')+' · '+(p.name||''))+'"><span class="lf-shirt">'+esc(p.shirtNumber??'–')+'</span><span class="lf-player-name">'+esc(p.name||'بازیکن')+'</span></div>').join('')+'</div>').join('');
+  const playerHtml=p=>'<div class="lf-pitch-player" title="'+esc((p.position||'')+' · '+(p.name||''))+'"><span class="lf-shirt">'+esc(p.shirtNumber??'–')+'</span><span class="lf-player-name">'+esc(p.name||'بازیکن')+'</span></div>';
+  const hasGrid=lineup.filter(p=>/^\\d+:\\d+$/.test(String(p.grid||''))).length>=8;
+  let rows='';
+  if(hasGrid){
+   const grouped=new Map();
+   lineup.forEach(p=>{const match=String(p.grid||'').match(/^(\\d+):(\\d+)$/);if(!match)return;const row=Number(match[1]),col=Number(match[2]);if(!grouped.has(row))grouped.set(row,[]);grouped.get(row).push({player:p,col});});
+   const rowKeys=[...grouped.keys()].sort((a,b)=>side==='away'?a-b:b-a);
+   rows=rowKeys.map(row=>'<div class="lf-pitch-line">'+grouped.get(row).sort((a,b)=>a.col-b.col).map(x=>playerHtml(x.player)).join('')+'</div>').join('');
+  }else{
+   const grouped={gk:[],def:[],mid:[],fwd:[]};lineup.forEach(p=>grouped[playerGroup(p)].push(p));
+   const order=side==='away'?['gk','def','mid','fwd']:['fwd','mid','def','gk'];
+   rows=order.filter(k=>grouped[k].length).map(k=>'<div class="lf-pitch-line">'+grouped[k].map(playerHtml).join('')+'</div>').join('');
+  }
   return '<div class="lf-pitch-half '+side+'"><div class="lf-pitch-team-label">'+esc(team?.name||'')+' · '+esc(team?.formation||'آرایش ثبت نشده')+'</div>'+rows+'</div>';
  }
  function renderLineupSummary(team){
