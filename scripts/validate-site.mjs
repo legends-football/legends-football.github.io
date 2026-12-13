@@ -47,6 +47,11 @@ const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'ut
 if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
 if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
 
+const accountJs = readFileSync(resolve(root, 'assets/js/account.js'), 'utf8');
+const clubApp = readFileSync(resolve(root, 'assets/js/club-app.js'), 'utf8');
+for (const [label, source] of [['account favorites', accountJs], ['club favorites', clubApp]]) {
+  if (!source.includes("onConflict:'user_id,entity_type,entity_key',ignoreDuplicates:true")) throw new Error(label + ' must use the canonical unique favorite key');
+}
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
