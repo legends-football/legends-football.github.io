@@ -101,7 +101,7 @@ function paintClubForm(host,data,providerId){
 
 /* Shared club dossier resolver: registry IDs and dossier IDs can diverge after league updates. */
 const CLUB_HONOUR_KEYS=['league','cup','leagueCup','ucl','europe','superCup','clubWorldCup','intercontinentalCup','domesticLeagueCup','regional','otherDomestic'];
-const clubNameKey=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\\b(fc|cf|afc|ac|as|ssc|sc|rc|cfc|cde|cda|de|the)\\b/g,'').replace(/[^a-z0-9]/g,'');
+const clubNameKey=value=>String(value||'').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g,'').replace(/\d+/g,'').replace(/[^a-z0-9]/g,'');
 function resolveClubDossier(club){
  const all=Array.isArray(window.LEGENDS_DOSSIER_DATA)?window.LEGENDS_DOSSIER_DATA:[];
  const byId=all.find(x=>Number(x.id)===Number(club.id)&&(!x.name||clubNameKey(x.name)===clubNameKey(club.en)));

@@ -24,6 +24,14 @@ function readAssignment(path, variable) {
 }
 const clubs = readAssignment('assets/js/club-data.js', 'LEGENDS_CLUBS_DATA');
 const dossiers = readAssignment('assets/js/dossier-data.js', 'LEGENDS_DOSSIER_DATA');
+const dossierKey = value => String(value || '').normalize('NFKC').toLowerCase().replace(/\b(fc|cf|afc|acf|ac|as|ssc|sc|rc|cfc|cde|cda|de|the|club|olympique)\b/g, '').replace(/\d+/g, '').replace(/[^a-z0-9]/g, '');
+for (const club of clubs) {
+  const byId = dossiers.find(item => Number(item.id) === Number(club.id) && (!item.name || dossierKey(item.name) === dossierKey(club.en)));
+  const keys = [dossierKey(club.en), dossierKey(club.fa), dossierKey(club.short)].filter(Boolean);
+  const byName = byId || dossiers.find(item => [item.name, item.nameFa, item.shortCode, ...(Array.isArray(item.searchAliases) ? item.searchAliases : [])].some(value => keys.includes(dossierKey(value))));
+  if (!byName) throw new Error('Missing dossier mapping for club: ' + club.en);
+}
+
 for (const item of [...clubs, ...dossiers]) {
   if (!allowed.has(item.league)) throw new Error('Unexpected league in static data: ' + item.league);
 }
@@ -35,6 +43,10 @@ const registry = readFileSync(resolve(root, 'assets/js/league-registry.js'), 'ut
 for (const code of ['PL', 'PD', 'SA', 'BL1', 'FL1']) {
   if (!registry.includes("code:'" + code + "'")) throw new Error('Missing live league feed: ' + code);
 }
+const liveRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!liveRuntime.includes("const liveStates=['IN_PLAY','PAUSED','LIVE','HALFTIME','EXTRA_TIME','PENALTY_SHOOTOUT','SUSPENDED'];")) throw new Error('Live match status registry is incomplete');
+if (!liveRuntime.includes("!liveStates.includes(m.status)&&!finishedStates.includes(m.status)")) throw new Error('Scheduled match filter must exclude every live and finished status');
+
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
