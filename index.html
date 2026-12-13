@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700;800;900&display=swap" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700;800;900&display=swap" rel="stylesheet"></noscript>
-<link rel="stylesheet" href="assets/css/legends.css?v=9">
+<link rel="stylesheet" href="assets/css/legends.css?v=10">
 
 
 
@@ -106,12 +106,28 @@
 
 <section class="section live-center" id="live-center" aria-labelledby="live-title">
  <div class="container">
-  <div class="section-head"><div><div class="section-kicker">LEGENDS LIVE CENTER</div><h2 id="live-title">مرکز نتایج فوتبال</h2><p class="section-sub">نتایج مسابقات لیگ‌های منتخب اروپا و لیگ قهرمانان؛ داده‌ها از منبع فوتبال دریافت می‌شوند.</p></div><div class="live-status"><i class="live-dot"></i><span id="lf-live-status">در انتظار اتصال به منبع داده</span></div></div>
-  <div class="live-shell">
-   <article class="live-panel"><div class="live-toolbar"><div class="live-tabs" id="lf-tabs"><button class="live-tab active" data-filter="all">همه</button><button class="live-tab" data-filter="live">در حال برگزاری</button><button class="live-tab" data-filter="scheduled">برنامه بازی‌ها</button><button class="live-tab" data-filter="finished">پایان‌یافته</button></div><button class="live-refresh" id="lf-refresh">↻ به‌روزرسانی</button></div>
-    <div id="lf-match-list" class="live-match-list"><div class="live-empty">برای دریافت نتایج زنده، ابتدا سرویس امن داده را طبق راهنمای همراه فایل فعال کن.</div></div><div class="live-data-time" id="lf-updated"></div>
+  <div class="section-head lf-matchday-heading"><div><div class="section-kicker">LEGENDS MATCHDAY · LIVE INTELLIGENCE</div><h2 id="live-title">مرکز مسابقات فوتبال</h2><p class="section-sub">اسکوربورد، برنامه بازی‌ها، ترکیب رسمی، نیمکت و رویدادهای ثبت‌شده؛ همه در یک مرکز مسابقه.</p></div><div class="live-status"><i class="live-dot"></i><span id="lf-live-status">در انتظار اتصال به منبع داده</span></div></div>
+  <div class="lf-match-kpis" aria-label="خلاصه مسابقات">
+   <div class="lf-match-kpi live"><small>مسابقات زنده</small><strong id="lf-kpi-live">۰</strong><span id="lf-live-pulse">در انتظار دریافت داده</span></div>
+   <div class="lf-match-kpi"><small>بازی‌های امروز</small><strong id="lf-kpi-today">۰</strong><span>بر اساس ساعت تهران</span></div>
+   <div class="lf-match-kpi"><small>برنامه پیش‌رو</small><strong id="lf-kpi-scheduled">۰</strong><span>مسابقات زمان‌بندی‌شده</span></div>
+   <div class="lf-match-kpi"><small>پایان‌یافته</small><strong id="lf-kpi-finished">۰</strong><span>نتایج ثبت‌شده در بازه</span></div>
+  </div>
+  <div class="live-shell lf-matchday-shell">
+   <article class="live-panel lf-matchday-main">
+    <div class="live-toolbar lf-matchday-toolbar">
+     <div class="live-tabs" id="lf-tabs"><button class="live-tab active" data-filter="all">همه بازی‌ها</button><button class="live-tab" data-filter="live">زنده</button><button class="live-tab" data-filter="scheduled">برنامه بازی‌ها</button><button class="live-tab" data-filter="finished">نتایج</button></div>
+     <button class="live-refresh" id="lf-refresh">↻ تازه‌سازی</button>
+    </div>
+    <div class="lf-match-filters"><label class="lf-match-search"><span>⌕</span><input id="lf-match-search" type="search" placeholder="جست‌وجوی تیم یا رقابت..." autocomplete="off"></label><select id="lf-competition-filter" aria-label="فیلتر رقابت"><option value="all">همه رقابت‌ها</option></select></div>
+    <div id="lf-match-list" class="live-match-list"><div class="live-empty">در حال آماده‌سازی مرکز مسابقات…</div></div>
+    <div class="live-data-time" id="lf-updated"></div>
    </article>
-   <aside class="live-panel"><h3 style="margin-top:0">رقابت‌های تحت پوشش</h3><div class="live-match-list"><div class="live-match"><span>🇬🇧 لیگ برتر انگلیس</span><strong>PL</strong></div><div class="live-match"><span>🇪🇸 لالیگا</span><strong>PD</strong></div><div class="live-match"><span>🇩🇪 بوندس‌لیگا</span><strong>BL1</strong></div><div class="live-match"><span>🇮🇹 سری آ</span><strong>SA</strong></div><div class="live-match"><span>🇫🇷 لیگ ۱ فرانسه</span><strong>FL1</strong></div><div class="live-match"><span>⭐ لیگ قهرمانان اروپا</span><strong>CL</strong></div></div><p class="live-footnote">منبع: football-data.org. در پلن رایگان ممکن است به‌روزرسانی امتیازها با تأخیر انجام شود. این بخش پخش لحظه‌ای یا رویدادهای توپ‌به‌توپ نیست.</p></aside>
+   <aside class="live-panel lf-matchday-aside">
+    <div class="lf-aside-title"><span class="section-kicker">COMPETITIONS</span><h3>لیگ‌های تحت پوشش</h3><p>مسابقات منتخب پنج لیگ بزرگ اروپا و رقابت‌های اروپایی.</p></div>
+    <div class="lf-competition-grid"><div><b>🇬🇧</b><span>لیگ برتر انگلیس</span><strong>PL</strong></div><div><b>🇪🇸</b><span>لالیگا</span><strong>PD</strong></div><div><b>🇩🇪</b><span>بوندس‌لیگا</span><strong>BL1</strong></div><div><b>🇮🇹</b><span>سری آ</span><strong>SA</strong></div><div><b>🇫🇷</b><span>لیگ ۱ فرانسه</span><strong>FL1</strong></div><div><b>⭐</b><span>لیگ قهرمانان اروپا</span><strong>CL</strong></div></div>
+    <div class="lf-data-note"><b>درباره داده‌ها</b><p>منبع مسابقات: football-data.org. ترکیب و رویدادها فقط زمانی نمایش داده می‌شوند که منبع آن‌ها را برای همان مسابقه ارائه کند. این بخش پخش زنده تصویری یا آمار لحظه‌ای مالکیت توپ نیست.</p></div>
+   </aside>
   </div>
  </div>
 </section>
@@ -308,7 +324,7 @@
 
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="assets/js/live-runtime.js?v=10"></script>
+<script src="assets/js/live-runtime.js?v=11"></script>
 <script src="assets/js/league-registry.js?v=7"></script>
 
 

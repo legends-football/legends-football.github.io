@@ -880,3 +880,86 @@ img{ image-rendering:auto }
 .wiki-honours-source{display:grid;gap:8px;margin:12px 0 4px;padding:13px 15px;border:1px solid rgba(117,185,239,.2);border-radius:14px;background:rgba(117,185,239,.045);font-size:.86rem;line-height:1.9}
 .wiki-honours-source span{color:var(--muted)}
 .wiki-honours-source p{max-height:300px;overflow:auto;white-space:pre-line}
+
+/* LEGENDS MATCHDAY CENTER — redesigned match hub */
+#live-center .lf-matchday-heading{align-items:center}
+#live-center .lf-match-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 18px}
+#live-center .lf-match-kpi{position:relative;overflow:hidden;padding:17px 18px;border:1px solid rgba(151,190,211,.16);border-radius:17px;background:linear-gradient(145deg,rgba(18,39,61,.9),rgba(8,19,32,.92));box-shadow:0 12px 30px rgba(0,0,0,.18)}
+#live-center .lf-match-kpi:after{content:"";position:absolute;width:85px;height:85px;left:-32px;bottom:-45px;border:1px solid rgba(112,228,215,.12);border-radius:50%;box-shadow:0 0 0 14px rgba(112,228,215,.025)}
+#live-center .lf-match-kpi small,#live-center .lf-match-kpi span{display:block;color:#9eb3c5;font-size:10px;font-weight:700}
+#live-center .lf-match-kpi strong{display:block;margin:4px 0;font:900 30px "Barlow Condensed",Vazirmatn,sans-serif;color:#f1d99d;line-height:1.1}
+#live-center .lf-match-kpi.live strong{color:#7ce4bc}
+#live-center .lf-match-kpi span{font-size:9px}
+#live-center .lf-matchday-shell{grid-template-columns:minmax(0,1.7fr) minmax(245px,.65fr);padding:0;background:transparent!important;box-shadow:none!important;border:0!important}
+#live-center .lf-matchday-main{min-width:0}
+#live-center .lf-matchday-toolbar{align-items:center}
+#live-center .lf-match-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(170px,.42fr);gap:9px;margin:0 0 16px}
+#live-center .lf-match-search{display:flex;align-items:center;gap:8px;min-width:0;height:43px;padding:0 12px;border:1px solid rgba(151,190,211,.17);border-radius:12px;background:rgba(255,255,255,.035);color:#9eb6c8}
+#live-center .lf-match-search span{font-size:20px}
+#live-center .lf-match-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#edf6ff;font:inherit;font-size:11px}
+#live-center .lf-match-filters select{min-width:0;width:100%;height:43px;padding:0 12px;border:1px solid rgba(151,190,211,.17);border-radius:12px;background:#0d2033;color:#edf6ff;font:inherit;font-size:11px}
+#live-center .lf-match-card{min-width:0;padding:10px;border:1px solid rgba(151,190,211,.12);border-radius:18px;background:linear-gradient(145deg,rgba(16,35,55,.8),rgba(7,17,29,.84));box-shadow:0 10px 24px rgba(0,0,0,.12)}
+#live-center .lf-match-card .live-league{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 8px!important}
+#live-center .lf-match-state{display:inline-flex;align-items:center;gap:5px;padding:4px 8px;border:1px solid rgba(151,190,211,.14);border-radius:99px;color:#a8bbcb;font-size:9px;font-weight:800;white-space:nowrap}
+#live-center .lf-match-state.live{border-color:rgba(255,107,124,.28);background:rgba(255,107,124,.08);color:#ff8792}
+#live-center .lf-match-state.live:before{content:"";width:6px;height:6px;border-radius:50%;background:#ff6578;box-shadow:0 0 9px #ff6578}
+#live-center .lf-match-state.finished{color:#8eddb7;border-color:rgba(90,203,145,.2);background:rgba(90,203,145,.06)}
+#live-center .lf-match-card .live-match{border:0;box-shadow:none;background:rgba(255,255,255,.018);min-height:75px}
+#live-center .lf-match-card .lf-detail-toggle{margin:8px 0 0;border-style:solid;border-color:rgba(112,228,215,.15);background:rgba(112,228,215,.045);font-size:10px}
+#live-center .lf-matchday-aside{align-self:stretch}
+#live-center .lf-aside-title h3{margin:5px 0 4px!important;font-size:18px;color:#f0d9a8}
+#live-center .lf-aside-title p{margin:0 0 15px;color:#94a9bb;font-size:10px;line-height:1.8}
+#live-center .lf-competition-grid{display:grid;gap:7px}
+#live-center .lf-competition-grid>div{display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 11px;border:1px solid rgba(151,190,211,.12);border-radius:12px;background:rgba(255,255,255,.025)}
+#live-center .lf-competition-grid b{font-size:16px}
+#live-center .lf-competition-grid span{font-size:10px;font-weight:750;color:#dce7f0}
+#live-center .lf-competition-grid strong{font:800 10px "Barlow Condensed",sans-serif;color:#e8c477;letter-spacing:.04em}
+#live-center .lf-data-note{margin-top:14px;padding:13px;border:1px solid rgba(112,228,215,.13);border-radius:13px;background:rgba(112,228,215,.035)}
+#live-center .lf-data-note b{font-size:11px;color:#d8e9f2}
+#live-center .lf-data-note p{margin:6px 0 0;color:#91a7b9;font-size:9px;line-height:1.95}
+#live-center .lf-details{margin-top:9px}
+#live-center .lf-detail-head{padding-bottom:10px;border-bottom:1px solid rgba(151,190,211,.1)}
+#live-center .lf-detail-head>b{font-size:13px;color:#f2dca9}
+#live-center .lf-half-time{display:flex;justify-content:space-between;align-items:center;margin-top:12px;padding:10px 12px;border:1px solid rgba(151,190,211,.12);border-radius:12px;background:rgba(255,255,255,.025);font-size:10px;color:#9db1c2}
+#live-center .lf-half-time b{font-size:14px;color:#f4dfb4;direction:ltr}
+#live-center .lf-section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:17px 0 11px}
+#live-center .lf-section-title b{font-size:12px;color:#f0d9a8}
+#live-center .lf-section-title span{font-size:9px;color:#8fa6b9}
+#live-center .lf-pitch{position:relative;display:flex;flex-direction:column;overflow:hidden;min-height:430px;padding:13px 10px;border:1px solid rgba(255,255,255,.16);border-radius:15px;background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 52px),linear-gradient(90deg,rgba(7,73,53,.96),rgba(10,99,68,.93) 50%,rgba(7,73,53,.96));box-shadow:inset 0 0 45px rgba(0,0,0,.16)}
+#live-center .lf-pitch:before{content:"";position:absolute;inset:9px;border:1px solid rgba(238,255,246,.35);border-radius:8px;pointer-events:none}
+#live-center .lf-pitch:after{content:"";position:absolute;top:50%;left:50%;width:92px;height:92px;border:1px solid rgba(238,255,246,.28);border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+#live-center .lf-pitch-midline{position:absolute;top:50%;left:10px;right:10px;border-top:1px solid rgba(238,255,246,.28);z-index:0}
+#live-center .lf-pitch-midline span{position:absolute;top:5px;left:50%;transform:translateX(-50%);font:800 7px "Barlow Condensed",sans-serif;letter-spacing:2px;color:rgba(239,255,247,.28)}
+#live-center .lf-pitch-half{position:relative;z-index:1;display:flex;flex:1;min-height:195px;flex-direction:column;justify-content:space-around;gap:7px;padding:9px 0}
+#live-center .lf-pitch-team-label{text-align:center;color:#e5fff2;font-size:9px;font-weight:900;text-shadow:0 1px 4px #001c13}
+#live-center .lf-pitch-line{display:flex;align-items:flex-start;justify-content:space-evenly;gap:5px;width:100%}
+#live-center .lf-pitch-player{display:flex;flex:1;min-width:0;max-width:100px;flex-direction:column;align-items:center;gap:3px;color:#f3fff8;text-align:center;text-shadow:0 1px 3px #002519}
+#live-center .lf-shirt{display:grid;place-items:center;width:25px;height:25px;border:1px solid rgba(255,255,255,.8);border-radius:50%;background:linear-gradient(145deg,#f6dfaa,#d3aa5e);color:#172334;font:900 10px "Barlow Condensed",sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#live-center .lf-pitch-player .lf-player-name{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:8px;font-weight:800}
+#live-center .lf-pitch-empty{align-items:center;justify-content:center;color:#d7e9df;text-align:center}
+#live-center .lf-pitch-empty small{font-size:9px;color:#bad2c5}
+#live-center .lf-lineup-summaries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+#live-center .lf-lineup-summary{min-width:0;padding:12px;border:1px solid rgba(151,190,211,.12);border-radius:13px;background:rgba(255,255,255,.025)}
+#live-center .lf-lineup-team-head{display:flex;align-items:center;gap:8px;min-width:0}
+#live-center .lf-lineup-team-head img{width:27px;height:27px;object-fit:contain;flex:none}
+#live-center .lf-lineup-team-head b,#live-center .lf-lineup-team-head small{display:block;overflow-wrap:anywhere}
+#live-center .lf-lineup-team-head b{font-size:10px;color:#eaf3f8}
+#live-center .lf-lineup-team-head small{margin-top:3px;font-size:8px;line-height:1.7;color:#9bb0c0}
+#live-center .lf-bench-head{display:flex;justify-content:space-between;gap:8px;margin:12px 0 7px;padding-top:9px;border-top:1px solid rgba(151,190,211,.1)}
+#live-center .lf-bench-head b{font-size:9px;color:#e9d8b2}
+#live-center .lf-bench-head span{font-size:8px;color:#90a7b9}
+#live-center .lf-bench-list{display:flex;flex-wrap:wrap;gap:5px}
+#live-center .lf-bench-player{display:inline-flex;align-items:center;gap:5px;padding:4px 6px;border:1px solid rgba(151,190,211,.1);border-radius:7px;color:#b9c9d6;font-size:8px}
+#live-center .lf-bench-player b{color:#f0d69d}
+#live-center .lf-lineup-unavailable{padding:16px;border:1px dashed rgba(151,190,211,.2);border-radius:12px;background:rgba(255,255,255,.02)}
+#live-center .lf-events{margin-top:16px;padding-top:4px}
+#live-center .lf-event-list{display:grid;gap:6px}
+#live-center .lf-event{display:grid;grid-template-columns:42px 25px minmax(0,1fr);align-items:center;gap:8px;padding:8px 10px;border:1px solid rgba(151,190,211,.1);border-radius:11px;background:rgba(255,255,255,.025)}
+#live-center .lf-event time{direction:ltr;text-align:center;font:800 11px "Barlow Condensed",sans-serif;color:#f1d89f}
+#live-center .lf-event-icon{font-size:15px;text-align:center}
+#live-center .lf-event b,#live-center .lf-event small{display:block;overflow-wrap:anywhere}
+#live-center .lf-event b{font-size:10px;color:#e8f0f7}
+#live-center .lf-event small{margin-top:2px;font-size:8px;color:#94a9bb}
+@media(max-width:900px){#live-center .lf-matchday-shell{grid-template-columns:1fr}#live-center .lf-competition-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#live-center .lf-match-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#live-center .lf-match-kpi{padding:13px}#live-center .lf-match-kpi strong{font-size:26px}#live-center .lf-match-filters{grid-template-columns:1fr}#live-center .lf-matchday-toolbar{display:grid;grid-template-columns:1fr}#live-center .lf-lineup-summaries{grid-template-columns:1fr}#live-center .lf-pitch{min-height:400px;padding:10px 5px}#live-center .lf-pitch-half{min-height:185px}#live-center .lf-pitch-player .lf-player-name{font-size:7px}#live-center .lf-shirt{width:22px;height:22px;font-size:9px}#live-center .lf-section-title{align-items:flex-start;flex-direction:column;gap:4px}}
+@media(max-width:380px){#live-center .lf-match-kpi span{font-size:8px}#live-center .lf-pitch-line{gap:2px}#live-center .lf-pitch-player{max-width:74px}#live-center .lf-shirt{width:20px;height:20px}}
