@@ -241,7 +241,7 @@
  function renderDayStrip(){
   const root=$('lf-day-strip');if(!root)return;
   const today=todayKey();if(!selectedDay)selectedDay=today;
-  const days=Array.from({length:7},(_,i)=>{const key=shiftDay(i-6);const date=new Date(key+'T12:00:00Z');return {key,label:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',weekday:'short'}).format(date),number:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',day:'numeric'}).format(date),month:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',month:'short'}).format(date)}});
+  const [year,month,day]=today.split('-').map(Number);const weekday=new Date(Date.UTC(year,month-1,day,12)).getUTCDay();const saturdayOffset=(weekday+1)%7;const weekStart=new Date(Date.UTC(year,month-1,day-saturdayOffset,12));const days=Array.from({length:7},(_,i)=>{const date=new Date(weekStart.getTime()+i*86400000);const key=date.toISOString().slice(0,10);return {key,label:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',weekday:'short'}).format(date),number:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',day:'numeric'}).format(date),month:new Intl.DateTimeFormat('fa-IR',{timeZone:'UTC',month:'short'}).format(date)}});
   root.innerHTML=days.map(d=>'<button type="button" class="lf-day-chip '+(selectedDay===d.key?'active':'')+'" data-day="'+d.key+'" aria-pressed="'+(selectedDay===d.key)+'"><span>'+d.label+'</span><b>'+d.number+'</b><small>'+d.month+'</small></button>').join('')+'<button type="button" class="lf-day-chip lf-upcoming-chip '+(selectedDay==='upcoming'?'active':'')+'" data-day="upcoming" aria-pressed="'+(selectedDay==='upcoming')+'"><span>برنامه</span><b>آینده</b><small>پیش‌رو</small></button>';
  }
  function updateMatchSummary(all){
