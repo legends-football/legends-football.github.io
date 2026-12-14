@@ -1,102 +1,166 @@
-/* LEGENDS PRO secure admin editor — access is enforced by Supabase RLS. */
+/* LEGENDS PRO admin control room — RLS remains the authorization boundary. */
 (function(){
 'use strict';
 const $=id=>document.getElementById(id);
-const leagueNames={PL:'Premier League',PD:'La Liga',SA:'Serie A',BL1:'Bundesliga',FL1:'Ligue 1'};
-let rows=[],loading=false;
-function editorStatus(message,type=''){const node=$('adminEditorStatus');if(node){node.textContent=message;node.className='status'+(type?' '+type:'')}}
-function account(){return window.LEGENDS_ACCOUNT||{}}
+const LEAGUES={PL:'لیگ برتر انگلیس',PD:'لالیگا',SA:'سری آ',BL1:'بوندس‌لیگا',FL1:'لیگ ۱ فرانسه'};
+const FIELDS=['clubDescription','founded','stadium','era','legends','identity','countingPolicy'];
+let rows=[],selectedKey=null,loading=false,dirty=false,adminActive=false;
+const api=()=>window.LEGENDS_ACCOUNT||{};
+const sb=()=>api().client;
+const user=()=>api().user;
+const text=(v)=>String(v??'');
+const date=v=>{if(!v)return'—';const d=new Date(v);return Number.isNaN(d.getTime())?'—':d.toLocaleString('fa-IR',{dateStyle:'medium',timeStyle:'short'})};
+function status(message,type=''){const n=$('adminEditorStatus');if(n){n.textContent=message;n.className='status'+(type?' '+type:'')}}
+function info(message,type=''){const n=$('adminInfo');if(n){n.textContent=message;n.className='status'+(type?' '+type:'')}}
+function markDirty(){dirty=true;$('adminDirty')?.classList.remove('hidden')}
+function clearDirty(){dirty=false;$('adminDirty')?.classList.add('hidden')}
 function setVisible(on){$('adminPanel')?.classList.toggle('hidden',!on);$('adminNav')?.classList.toggle('hidden',!on);$('adminTopNav')?.classList.toggle('hidden',!on)}
+function safeJson(value,fallback){try{return JSON.parse(value)}catch{return fallback}}
+function payloadFromForm(){
+ let existing;try{existing=JSON.parse($('adminPayload').value||'{}')}catch(e){throw new Error('JSON محتوای تکمیلی معتبر نیست: '+e.message)}
+ if(!existing||Array.isArray(existing)||typeof existing!=='object')throw new Error('محتوای تکمیلی باید یک شیء JSON باشد.');
+ const payload={...existing};
+ const description=$('adminDescription').value.trim();if(description)payload.clubDescription=description;else delete payload.clubDescription;
+ const founded=$('adminFounded').value.trim();if(founded){const n=Number(founded);if(!Number.isInteger(n)||n<1800||n>2100)throw new Error('سال تأسیس معتبر نیست.');payload.founded=n}else delete payload.founded;
+ for(const [id,key] of [['adminStadium','stadium'],['adminEra','era'],['adminLegends','legends'],['adminIdentity','identity'],['adminCountingPolicy','countingPolicy']]){const v=$(id).value.trim();if(v)payload[key]=v;else delete payload[key]}
+ return payload;
+}
+function setEditor(row=null){
+ selectedKey=row?.club_key||null;
+ $('adminClubKey').value=row?.club_key||'';
+ $('adminClubKey').readOnly=!!row;
+ $('adminClubName').value=row?.club_name||'';
+ $('adminLeagueCode').value=row?.league_code||'PL';
+ $('adminStatus').value=row?.status||'draft';
+ const p=row?.payload&&typeof row.payload==='object'?row.payload:{};
+ $('adminDescription').value=text(p.clubDescription);
+ $('adminFounded').value=p.founded??'';
+ $('adminStadium').value=text(p.stadium);
+ $('adminEra').value=text(p.era);
+ $('adminLegends').value=text(p.legends);
+ $('adminIdentity').value=text(p.identity);
+ $('adminCountingPolicy').value=text(p.countingPolicy);
+ const extra={...p};FIELDS.forEach(k=>delete extra[k]);
+ $('adminPayload').value=JSON.stringify(extra,null,2);
+ $('adminSources').value=JSON.stringify(Array.isArray(row?.sources)?row.sources:[],null,2);
+ $('adminDelete').disabled=!row;
+ $('adminEditorTitle').textContent=row?'ویرایش پرونده':'پرونده جدید';
+ $('adminEditorHint').textContent=row?'شناسه پرونده ثابت است؛ اطلاعات را اصلاح و ذخیره کن.':'اطلاعات پایه را وارد کن؛ برای انتشار، منبع معتبر الزامی است.';
+ $('adminSave').textContent=$('adminStatus').value==='published'?'ذخیره و انتشار':'ذخیره پیش‌نویس';
+ $('adminPreviewBox').classList.add('hidden');clearDirty();
+ status(row?'پرونده بارگذاری شد.':'فرم پرونده جدید آماده است.');
+}
 function updateStats(){
  const published=rows.filter(r=>r.status==='published').length;
- const coverage=window.LEGENDS_LEAGUE_COVERAGE;
- $('adminClubTotal').textContent=rows.length;
- $('adminPublishedTotal').textContent=published;
- $('adminDraftTotal').textContent=rows.length-published;
- $('adminUpdatedAt').textContent=rows[0]?.updated_at?new Date(rows[0].updated_at).toLocaleDateString('fa-IR'):'—';
- $('adminOverrideCount').textContent=String(rows.length);
+ $('adminClubTotal').textContent=rows.length.toLocaleString('fa-IR');
+ $('adminPublishedTotal').textContent=published.toLocaleString('fa-IR');
+ $('adminDraftTotal').textContent=(rows.length-published).toLocaleString('fa-IR');
+ $('adminUpdatedAt').textContent=rows[0]?.updated_at?date(rows[0].updated_at):'—';
+ $('adminOverrideCount').textContent=rows.length.toLocaleString('fa-IR');
 }
-function clearEditor(){
- $('adminClubKey').value='';$('adminClubName').value='';$('adminLeagueCode').value='PL';
- $('adminPayload').value='{}';$('adminSources').value='[]';$('adminStatus').value='draft';
- $('adminDelete').disabled=true;editorStatus('برای شروع یک شناسه یکتا وارد کن.');
-}
-function fillEditor(row){
- $('adminClubKey').value=row.club_key||'';
- $('adminClubName').value=row.club_name||'';
- $('adminLeagueCode').value=row.league_code||'PL';
- $('adminPayload').value=JSON.stringify(row.payload||{},null,2);
- $('adminSources').value=JSON.stringify(row.sources||[],null,2);
- $('adminStatus').value=row.status||'draft';
- $('adminDelete').disabled=false;
- editorStatus('پرونده انتخاب شد؛ تغییرات را بررسی و ذخیره کن.');
+function filteredRows(){
+ const q=$('adminSearch').value.trim().toLocaleLowerCase();
+ const f=$('adminFilter').value;
+ return rows.filter(r=>(f==='all'||r.status===f)&&(!q||[r.club_name,r.club_key,LEAGUES[r.league_code]].some(v=>text(v).toLocaleLowerCase().includes(q))));
 }
 function renderRows(){
  const list=$('adminOverrides');list.replaceChildren();
- if(!rows.length){const li=document.createElement('li');li.className='empty';li.textContent='هنوز پرونده‌ای ثبت نشده است.';list.append(li);return}
- for(const row of rows){
-  const li=document.createElement('li');
-  const button=document.createElement('button');button.type='button';button.className='admin-row';button.dataset.key=row.club_key;
-  const name=document.createElement('span');const strong=document.createElement('strong');strong.textContent=row.club_name;
-  const small=document.createElement('small');small.textContent=(leagueNames[row.league_code]||row.league_code)+' · '+(row.status==='published'?'منتشرشده':'پیش‌نویس');
-  name.append(strong,small);const time=document.createElement('small');time.textContent=row.updated_at?new Date(row.updated_at).toLocaleDateString('fa-IR'):'';
-  button.append(name,time);li.append(button);list.append(li);
+ const filtered=filteredRows();
+ $('adminListMeta').textContent=filtered.length.toLocaleString('fa-IR')+' از '+rows.length.toLocaleString('fa-IR')+' پرونده';
+ if(!filtered.length){const li=document.createElement('li');li.className='empty';li.textContent=rows.length?'نتیجه‌ای با این جست‌وجو پیدا نشد.':'هنوز پرونده‌ای ثبت نشده است.';list.append(li);return}
+ for(const row of filtered){
+  const li=document.createElement('li');const b=document.createElement('button');b.type='button';b.className='admin-row'+(row.club_key===selectedKey?' selected':'');b.dataset.key=row.club_key;
+  const main=document.createElement('span');main.className='admin-row-main';
+  const name=document.createElement('strong');name.textContent=row.club_name||row.club_key;
+  const meta=document.createElement('small');meta.textContent=(LEAGUES[row.league_code]||row.league_code)+' · '+(row.status==='published'?'منتشرشده':'پیش‌نویس');
+  main.append(name,meta);const side=document.createElement('span');side.className='admin-row-side';side.textContent=date(row.updated_at);
+  b.append(main,side);li.append(b);list.append(li);
  }
 }
 async function loadOverrides(){
- const sb=account().client;if(!sb)return;
+ if(!sb()||!adminActive)return;
  $('adminReload').disabled=true;
- const {data,error}=await sb.from('club_dossier_overrides').select('club_key,club_name,league_code,payload,sources,status,updated_by,created_at,updated_at').order('updated_at',{ascending:false}).limit(100);
+ const {data,error}=await sb().from('club_dossier_overrides').select('club_key,club_name,league_code,payload,sources,status,updated_by,created_at,updated_at').order('updated_at',{ascending:false}).limit(500);
  $('adminReload').disabled=false;
- if(error){editorStatus('خواندن پرونده‌ها ناموفق بود: '+error.message,'error');return}
- rows=data||[];renderRows();updateStats();
+ if(error){status('بارگذاری پرونده‌ها ناموفق بود: '+error.message,'error');return}
+ rows=Array.isArray(data)?data:[];
+ renderRows();updateStats();
+ if(selectedKey&&!rows.some(r=>r.club_key===selectedKey))setEditor();
 }
-async function saveOverride(){
- const sb=account().client,user=account().user;if(!sb||!user)return;
- const club_key=$('adminClubKey').value.trim(),club_name=$('adminClubName').value.trim(),league_code=$('adminLeagueCode').value,status=$('adminStatus').value;
- if(club_key.length<3||!club_name){editorStatus('شناسه یکتا و نام باشگاه الزامی است.','error');return}
+function validSources(value){
+ if(!Array.isArray(value))throw new Error('منابع باید آرایه JSON باشند.');
+ return value.map((s,i)=>{
+  if(!s||typeof s!=='object'||Array.isArray(s))throw new Error('ساختار منبع شماره '+(i+1)+' معتبر نیست.');
+  const title=text(s.title).trim(),url=text(s.url).trim(),description=text(s.description).trim();
+  if(!title||!url)throw new Error('عنوان و نشانی هر منبع الزامی است.');
+  let parsed;try{parsed=new URL(url)}catch{throw new Error('نشانی منبع معتبر نیست: '+url)}
+  if(!['https:','http:'].includes(parsed.protocol))throw new Error('فقط نشانی http یا https مجاز است.');
+  return {title,url:parsed.href,description};
+ });
+}
+async function save(){
+ if(!adminActive||!sb()||!user())return;
+ const key=$('adminClubKey').value.trim(),name=$('adminClubName').value.trim(),league=$('adminLeagueCode').value,publish=$('adminStatus').value;
+ if(!selectedKey&&rows.some(r=>r.club_key===key)){status('این شناسه از قبل وجود دارد؛ برای ویرایش، پرونده را از فهرست انتخاب کن.','error');return}
+ if(key.length<3||key.length>120||!name){status('شناسه یکتا (حداقل ۳ نویسه) و نام باشگاه الزامی است.','error');return}
+ if(!/^[a-zA-Z0-9:_-]+$/.test(key)){status('شناسه فقط می‌تواند شامل حروف انگلیسی، عدد، دونقطه، خط تیره و زیرخط باشد.','error');return}
  let payload,sources;
- try{payload=JSON.parse($('adminPayload').value);if(!payload||Array.isArray(payload)||typeof payload!=='object')throw new Error('محتوا باید یک JSON object باشد.')}
- catch(e){editorStatus('JSON محتوا معتبر نیست: '+e.message,'error');return}
- try{sources=JSON.parse($('adminSources').value);if(!Array.isArray(sources))throw new Error('منابع باید یک آرایه JSON باشند.')}
- catch(e){editorStatus('JSON منابع معتبر نیست: '+e.message,'error');return}
- if(status==='published'&&!sources.some(source=>/^https?:\/\//i.test(String(source?.url||'')))){editorStatus('برای انتشار، حداقل یک منبع معتبر با URL http یا https ثبت کن.','error');return}
- const row={club_key,club_name,league_code,payload,sources,status,updated_by:user.id,updated_at:new Date().toISOString()};
- const button=$('adminSave');button.disabled=true;
- const {error}=await sb.from('club_dossier_overrides').upsert(row,{onConflict:'club_key'});
- button.disabled=false;
- if(error){editorStatus('ذخیره رد شد: '+error.message,'error');return}
- editorStatus('پرونده با موفقیت ذخیره شد.','ok');await loadOverrides();
+ try{payload=payloadFromForm();sources=validSources(safeJson($('adminSources').value||'[]',null));}
+ catch(e){status(e.message,'error');return}
+ if(publish==='published'&&!sources.length){status('برای انتشار، حداقل یک منبع معتبر لازم است.','error');return}
+ if(publish==='published'&&!window.confirm('پرونده «'+name+'» منتشر شود؟ محتوای منتشرشده برای بازدیدکنندگان قابل مشاهده است.'))return;
+ const button=$('adminSave');button.disabled=true;button.textContent='در حال ذخیره…';
+ const record={club_key:key,club_name:name,league_code:league,payload,sources,status:publish,updated_by:user().id,updated_at:new Date().toISOString()};
+ const {error}=await sb().from('club_dossier_overrides').upsert(record,{onConflict:'club_key'});
+ button.disabled=false;button.textContent=publish==='published'?'ذخیره و انتشار':'ذخیره پیش‌نویس';
+ if(error){status('ذخیره انجام نشد: '+error.message,'error');return}
+ selectedKey=key;clearDirty();status(publish==='published'?'پرونده ذخیره و منتشر شد.':'پیش‌نویس با موفقیت ذخیره شد.','ok');await loadOverrides();
+ const saved=rows.find(r=>r.club_key===key);if(saved)setEditor(saved);
 }
-async function deleteOverride(){
- const sb=account().client,key=$('adminClubKey').value.trim();if(!sb||!key)return;
- if(!window.confirm('این override حذف شود؟'))return;
- const button=$('adminDelete');button.disabled=true;
- const {error}=await sb.from('club_dossier_overrides').delete().eq('club_key',key);
- button.disabled=false;
- if(error){editorStatus('حذف ناموفق بود: '+error.message,'error');return}
- clearEditor();editorStatus('پرونده حذف شد.','ok');await loadOverrides();
+async function remove(){
+ if(!adminActive||!sb()||!selectedKey)return;
+ const row=rows.find(r=>r.club_key===selectedKey);if(!row)return;
+ const confirmation=window.prompt('برای حذف دائمی پرونده «'+row.club_name+'»، شناسه آن را دقیقاً وارد کن:\n'+selectedKey);
+ if(confirmation!==selectedKey){status('حذف لغو شد؛ شناسه دقیق وارد نشد.');return}
+ const b=$('adminDelete');b.disabled=true;
+ const {error}=await sb().from('club_dossier_overrides').delete().eq('club_key',selectedKey);
+ b.disabled=false;
+ if(error){status('حذف ناموفق بود: '+error.message,'error');return}
+ selectedKey=null;setEditor();status('پرونده حذف شد.','ok');await loadOverrides();
 }
-async function init(){
+function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;parent.append(el);return el}
+function preview(){
+ let p,sources;try{p=payloadFromForm();sources=validSources(JSON.parse($('adminSources').value||'[]'))}catch(e){status('پیش‌نمایش ممکن نیست: '+e.message,'error');return}
+ const root=$('adminPreviewContent');root.replaceChildren();
+ const name=$('adminClubName').value.trim()||'نام باشگاه';
+ addText(root,'h3',name,'preview-title');
+ addText(root,'p',(LEAGUES[$('adminLeagueCode').value]||'')+' · '+($('adminFounded').value?'تأسیس '+$('adminFounded').value:'سال تأسیس نامشخص')+' · '+($('adminStadium').value||'ورزشگاه نامشخص'),'muted');
+ if(p.clubDescription)addText(root,'p',p.clubDescription);
+ const grid=document.createElement('div');grid.className='preview-grid';
+ for(const [label,key] of [['ورزشگاه','stadium'],['دوره‌ها','era'],['اسطوره‌ها','legends'],['هویت فوتبالی','identity'],['مبنای شمارش','countingPolicy']])if(p[key]){const box=document.createElement('article');addText(box,'strong',label);addText(box,'p',text(p[key]));grid.append(box)}
+ if(p.honours&&typeof p.honours==='object'){const box=document.createElement('article');addText(box,'strong','افتخارات (داده تکمیلی)');addText(box,'pre',JSON.stringify(p.honours,null,2));grid.append(box)}
+ root.append(grid);
+ if(sources.length){addText(root,'h4','منابع ثبت‌شده');sources.forEach(s=>{const line=document.createElement('p');line.className='preview-source';const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title;line.append(a);if(s.description)addText(line,'span',' — '+s.description);root.append(line)})}
+ $('adminPreviewBox').classList.remove('hidden');
+}
+function init(){
  if(loading)return;loading=true;
- const api=account();const sb=api.client;const user=api.user;
- if(!sb||!user){setVisible(false);loading=false;return}
- setVisible(true);
- $('adminInfo').textContent='دسترسی مدیر تأیید شد؛ در حال بارگذاری داده‌ها…';
- $('adminDelete').disabled=true;
- await loadOverrides();
- $('adminInfo').textContent='دسترسی مدیر فعال است. تمام عملیات نوشتن در دیتابیس نیز با RLS کنترل می‌شود.';
- loading=false;
+ const ready=!!sb()&&!!user();
+ if(!ready||!adminActive){setVisible(false);loading=false;return}
+ setVisible(true);info('نقش مدیر تأیید شده است؛ داده‌ها از دیتابیس بارگذاری می‌شوند.','ok');
+ loadOverrides().catch(e=>status('خطای دریافت اطلاعات: '+(e.message||e),'error')).finally(()=>{loading=false});
 }
-window.addEventListener('legends:admin-ready',()=>{init().catch(e=>{loading=false;editorStatus('خطای پنل مدیریت: '+(e.message||e),'error')})});
-window.addEventListener('legends:admin-hidden',()=>setVisible(false));
+window.addEventListener('legends:admin-ready',()=>{adminActive=true;init()});
+window.addEventListener('legends:admin-hidden',()=>{adminActive=false;setVisible(false)});
 document.addEventListener('DOMContentLoaded',()=>{
- $('adminSave')?.addEventListener('click',saveOverride);
- $('adminDelete')?.addEventListener('click',deleteOverride);
- $('adminNew')?.addEventListener('click',clearEditor);
- $('adminReload')?.addEventListener('click',loadOverrides);
- $('adminOverrides')?.addEventListener('click',event=>{const button=event.target.closest('[data-key]');if(!button)return;const row=rows.find(item=>item.club_key===button.dataset.key);if(row)fillEditor(row)});
- $('refreshAdmin')?.addEventListener('click',async()=>{const ok=await account().checkRole();if(ok)await init();else $('adminInfo').textContent='برای این حساب نقش مدیر ثبت نشده است.'});
+ $('adminSave')?.addEventListener('click',save);$('adminDelete')?.addEventListener('click',remove);
+ $('adminNew')?.addEventListener('click',()=>{if(dirty&&!confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;setEditor()});
+ $('adminReload')?.addEventListener('click',loadOverrides);$('adminSearch')?.addEventListener('input',renderRows);$('adminFilter')?.addEventListener('change',renderRows);
+ $('adminOverrides')?.addEventListener('click',e=>{const b=e.target.closest('[data-key]');if(!b)return;if(dirty&&!confirm('تغییرات ذخیره‌نشده کنار گذاشته شوند؟'))return;const row=rows.find(r=>r.club_key===b.dataset.key);if(row){setEditor(row);renderRows()}});
+ $('adminPreview')?.addEventListener('click',preview);$('adminClosePreview')?.addEventListener('click',()=>$('adminPreviewBox').classList.add('hidden'));
  $('adminTopNav')?.addEventListener('click',()=>$('adminPanel')?.scrollIntoView({behavior:'smooth'}));
+ $('adminNav')?.addEventListener('click',()=>$('adminPanel')?.scrollIntoView({behavior:'smooth'}));
+ ['adminClubKey','adminClubName','adminLeagueCode','adminStatus','adminDescription','adminFounded','adminStadium','adminEra','adminLegends','adminIdentity','adminCountingPolicy','adminPayload','adminSources'].forEach(id=>$(id)?.addEventListener('input',()=>{markDirty();$('adminSave').textContent=$('adminStatus').value==='published'?'ذخیره و انتشار':'ذخیره پیش‌نویس'}));
+ $('adminStatus')?.addEventListener('change',()=>{$('adminSave').textContent=$('adminStatus').value==='published'?'ذخیره و انتشار':'ذخیره پیش‌نویس';markDirty()});
 });
 })();

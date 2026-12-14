@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080d19"><meta name="description" content="پنل کاربری LEGENDS PRO؛ مدیریت پروفایل، تیم محبوب، علاقه‌مندی‌ها و اعلان‌ها."><meta name="color-scheme" content="dark light">
 <title>LEGENDS PRO | پنل کاربری</title><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="config.js"></script>
-<link rel="stylesheet" href="../assets/css/account.css?v=1">
+<link rel="stylesheet" href="../assets/css/account.css?v=2">
 
 
 
@@ -48,44 +48,54 @@
 <section class="card" id="activitySection"><div class="cardhead"><h2>◷ تاریخچه فعالیت</h2><span class="pill">آخرین ۲۰ مورد</span></div><ul id="activity" class="list"><li class="empty">در حال بارگذاری...</li></ul></section>
 <section class="card" id="notificationsSection"><div class="cardhead"><h2>♧ اعلان‌ها و پیام‌ها</h2><span id="notificationPill" class="pill">۰ مورد</span></div><ul id="notifications" class="list"><li class="empty">در حال بارگذاری...</li></ul></section>
 <section id="adminPanel" class="card hidden admin-panel">
-  <div class="cardhead"><div><h2>⚙ مرکز مدیریت LEGENDS PRO</h2><p class="muted small">مدیریت امن محتوای پرونده باشگاه‌ها؛ دسترسی فقط برای حساب دارای نقش مدیر.</p></div><span class="pill">SECURE ADMIN</span></div>
+  <div class="admin-heading"><div><span class="eyebrow">LEGENDS PRO · CONTROL ROOM</span><h2>مرکز مدیریت سایت</h2><p class="muted small">مدیریت پرونده‌های باشگاه با کنترل انتشار، اعتبارسنجی و پیش‌نمایش.</p></div><span class="pill">SECURE ADMIN</span></div>
   <div id="adminInfo" class="status">در انتظار تأیید نقش مدیر…</div>
   <div class="admin-stats">
-    <article><span>کل پرونده‌های مدیریت‌شده</span><strong id="adminClubTotal">—</strong></article>
-    <article><span>محتوای منتشرشده</span><strong id="adminPublishedTotal">—</strong></article>
-    <article><span>پیش‌نویس‌ها</span><strong id="adminDraftTotal">—</strong></article>
-    <article><span>آخرین بروزرسانی</span><strong id="adminUpdatedAt">—</strong></article>
+    <article><span>کل پرونده‌ها</span><strong id="adminClubTotal">—</strong></article>
+    <article><span>منتشرشده</span><strong id="adminPublishedTotal">—</strong></article>
+    <article><span>پیش‌نویس</span><strong id="adminDraftTotal">—</strong></article>
+    <article><span>آخرین ویرایش</span><strong id="adminUpdatedAt">—</strong></article>
   </div>
-  <div class="admin-layout">
-    <div class="admin-editor">
-      <div class="cardhead"><h3>ویرایش پرونده باشگاه</h3><span class="muted small">JSON + منابع</span></div>
-      <label for="adminClubKey">شناسه یکتا (مثلاً football-data:65)</label>
-      <input id="adminClubKey" maxlength="120" placeholder="football-data:65">
-      <label for="adminClubName">نام باشگاه</label>
-      <input id="adminClubName" maxlength="160" placeholder="Manchester City">
-      <label for="adminLeagueCode">لیگ</label>
-      <select id="adminLeagueCode"><option value="PL">Premier League</option><option value="PD">La Liga</option><option value="SA">Serie A</option><option value="BL1">Bundesliga</option><option value="FL1">Ligue 1</option></select>
-      <label for="adminPayload">محتوای پرونده (JSON object)</label>
-      <textarea id="adminPayload" rows="10" spellcheck="false">{}</textarea>
-      <label for="adminSources">منابع (JSON array با title و url و description)</label>
-      <textarea id="adminSources" rows="5" spellcheck="false">[]</textarea>
-      <label for="adminStatus">وضعیت انتشار</label>
-      <select id="adminStatus"><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option></select>
-      <div class="actions admin-actions">
-        <button id="adminSave" class="btn" type="button">ذخیره تغییرات</button>
-        <button id="adminNew" class="btn secondary" type="button">پرونده جدید</button>
-        <button id="adminDelete" class="btn danger" type="button">حذف</button>
-        <button id="adminReload" class="btn secondary" type="button">بروزرسانی فهرست</button>
-      </div>
-      <div id="adminEditorStatus" class="status" role="status" aria-live="polite">برای شروع یک شناسه یکتا وارد کن.</div>
-    </div>
-    <div class="admin-list">
-      <div class="cardhead"><h3>پرونده‌های ذخیره‌شده</h3><span id="adminOverrideCount" class="pill">۰</span></div>
+  <div class="admin-toolbar">
+    <div class="admin-search"><label for="adminSearch">جست‌وجوی پرونده</label><input id="adminSearch" type="search" placeholder="نام فارسی، انگلیسی یا شناسه باشگاه…"></div>
+    <div><label for="adminFilter">وضعیت</label><select id="adminFilter"><option value="all">همه پرونده‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select></div>
+    <button id="adminReload" class="btn secondary" type="button">↻ بروزرسانی</button>
+    <button id="adminNew" class="btn" type="button">＋ پرونده جدید</button>
+  </div>
+  <div class="admin-workspace">
+    <aside class="admin-list">
+      <div class="admin-list-head"><div><h3>فهرست پرونده‌ها</h3><span id="adminListMeta" class="muted small">در حال بارگذاری…</span></div><span id="adminOverrideCount" class="pill">۰</span></div>
       <ul id="adminOverrides" class="list"><li class="empty">در حال بارگذاری…</li></ul>
+    </aside>
+    <div class="admin-main">
+      <div class="admin-editor">
+        <div class="admin-editor-head"><div><h3 id="adminEditorTitle">پرونده جدید</h3><p id="adminEditorHint" class="muted small">اطلاعات پایه را وارد کن؛ فیلدهای پیشرفته در صورت نیاز قابل ویرایش‌اند.</p></div><span id="adminDirty" class="admin-dirty hidden">تغییر ذخیره‌نشده</span></div>
+        <div class="admin-form-grid">
+          <div><label for="adminClubKey">شناسه یکتا</label><input id="adminClubKey" maxlength="120" placeholder="football-data:65" autocomplete="off"></div>
+          <div><label for="adminClubName">نام باشگاه</label><input id="adminClubName" maxlength="160" placeholder="Manchester City"></div>
+          <div><label for="adminLeagueCode">لیگ</label><select id="adminLeagueCode"><option value="PL">لیگ برتر انگلیس</option><option value="PD">لالیگا</option><option value="SA">سری آ</option><option value="BL1">بوندس‌لیگا</option><option value="FL1">لیگ ۱ فرانسه</option></select></div>
+          <div><label for="adminStatus">وضعیت انتشار</label><select id="adminStatus"><option value="draft">پیش‌نویس</option><option value="published">منتشرشده</option></select></div>
+          <div class="admin-wide"><label for="adminDescription">معرفی باشگاه</label><textarea id="adminDescription" rows="3" maxlength="1800" placeholder="معرفی مستند و دقیق باشگاه…"></textarea></div>
+          <div><label for="adminFounded">سال تأسیس</label><input id="adminFounded" type="number" min="1800" max="2100" placeholder="1880"></div>
+          <div><label for="adminStadium">ورزشگاه</label><input id="adminStadium" maxlength="120" placeholder="اتحاد"></div>
+          <div class="admin-wide"><label for="adminEra">دوره‌ها و نقاط عطف</label><textarea id="adminEra" rows="2" maxlength="1200"></textarea></div>
+          <div><label for="adminLegends">اسطوره‌ها</label><textarea id="adminLegends" rows="2" maxlength="800" placeholder="نام‌ها را با ویرگول جدا کن"></textarea></div>
+          <div><label for="adminIdentity">هویت فوتبالی</label><textarea id="adminIdentity" rows="2" maxlength="1200"></textarea></div>
+          <div class="admin-wide"><label for="adminCountingPolicy">مبنای شمارش افتخارات</label><textarea id="adminCountingPolicy" rows="2" maxlength="800"></textarea></div>
+        </div>
+        <details class="admin-advanced"><summary>افتخارات و داده‌های پیشرفته (JSON)</summary><p class="muted small">مقادیر فعلی حفظ می‌شوند؛ فقط در صورت نیاز این بخش را تغییر بده.</p><label for="adminPayload">محتوای تکمیلی پرونده</label><textarea id="adminPayload" rows="10" spellcheck="false" dir="ltr">{}</textarea><label for="adminSources">منابع (آرایه JSON با title و url و description)</label><textarea id="adminSources" rows="7" spellcheck="false" dir="ltr">[]</textarea></details>
+        <div class="admin-actions">
+          <button id="adminSave" class="btn" type="button">ذخیره پیش‌نویس</button>
+          <button id="adminPreview" class="btn secondary" type="button">پیش‌نمایش</button>
+          <button id="adminDelete" class="btn danger" type="button" disabled>حذف پرونده</button>
+        </div>
+        <div id="adminEditorStatus" class="status" role="status" aria-live="polite">برای شروع یک پرونده انتخاب یا ایجاد کن.</div>
+      </div>
+      <div id="adminPreviewBox" class="admin-preview hidden" aria-live="polite"><div class="admin-preview-head"><h3>پیش‌نمایش پرونده</h3><button id="adminClosePreview" class="btn secondary smallbtn" type="button">بستن</button></div><div id="adminPreviewContent"></div></div>
     </div>
   </div>
-  <p class="muted small admin-security-note">این پنل از Row Level Security استفاده می‌کند. مخفی بودن پنل به‌تنهایی معیار امنیت نیست؛ هر عملیات نوشتن در دیتابیس نیز با نقش مدیر کنترل می‌شود.</p>
+  <p class="muted small admin-security-note">دسترسی این بخش از نقش مدیر و سیاست‌های RLS دیتابیس عبور می‌کند. مخفی بودن رابط کاربری به‌تنهایی کنترل امنیتی محسوب نمی‌شود.</p>
 </section>
 <section class="card"><h2>↪ حساب کاربری</h2><p class="muted">در دستگاه مشترک، پس از پایان کار از حساب خارج شو.</p><button id="logout" class="btn danger" type="button">خروج از حساب</button><p id="emailView" class="muted small" style="overflow-wrap:anywhere;margin-bottom:0"></p></section></main></div></div><footer>LEGENDS PRO · فضای اختصاصی هواداران فوتبال · نسخه آماده توسعه برای اتصال به سایت اصلی</footer></div>
 <script src="../assets/js/club-data.js?v=1"></script><script src="../assets/js/account.js?v=3"></script>
-<script src="../assets/js/admin-panel.js?v=2"></script></body></html>
+<script src="../assets/js/admin-panel.js?v=3"></script></body></html>
