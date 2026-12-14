@@ -108,9 +108,9 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
 const adminHtml = readFileSync(resolve(root, 'account/admin/index.html'), 'utf8');
 if (!accountHtml.includes('href="/account/admin/"') || accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Account dashboard must link to the dedicated admin control room');
-if (!adminHtml.includes('../../assets/js/admin-control-room.js?v=1') || !adminHtml.includes('../../assets/css/admin-control-room.css?v=1')) throw new Error('Dedicated admin control room assets are not linked');
+if (!adminHtml.includes('../../assets/js/admin-control-room.js?v=2') || !adminHtml.includes('../../assets/css/admin-control-room.css?v=2')) throw new Error('Dedicated admin control room assets are not linked');
 const adminJs = readFileSync(resolve(root, 'assets/js/admin-control-room.js'), 'utf8');
-for (const token of ['user_roles', 'club_dossier_overrides', 'validSources', 'function preview()', 'function exportJson()']) {
+for (const token of ['user_roles', 'club_dossier_overrides', 'validSources', 'function preview()', 'function exportJson()', 'function renderInsights()', "e.key.toLowerCase()==='k'", 'activityChart', 'qualitySourcesBar']) {
   if (!adminJs.includes(token)) throw new Error('Admin control room is missing required workflow: ' + token);
 }
 
