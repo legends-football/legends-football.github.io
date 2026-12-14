@@ -76,6 +76,7 @@ const FAN_TASKS=[
  {key:'first_league',title:'عضو جامعه هواداری',desc:'به یک لیگ خصوصی دوستان بپیوند.',xp:30,credits:15,ready:s=>s.leagues>=1}
 ];
 const FAN_SHOP=[
+ {key:'default',title:'پوسته اصلی LEGENDS',desc:'بازگشت به هویت طلایی و سرمه‌ای اصلی',cost:0,swatch:'#e8c477'},
  {key:'skin_cyan',title:'آبی الکتریکی',desc:'درخشش فیروزه‌ای برای مرکز فوتبال',cost:120,swatch:'#63e8ff'},
  {key:'skin_violet',title:'بنفش نئونی',desc:'هویت بنفش سینمایی در صفحه اصلی',cost:160,swatch:'#bd91ff'},
  {key:'skin_crimson',title:'قرمز مسابقه‌ای',desc:'اکسنت قرمز پرانرژی',cost:200,swatch:'#ff7888'},
@@ -96,7 +97,7 @@ async function loadFanProgress(){
  const xp=Number(data.xp_total||0),credits=Number(data.credits||0),level=currentFanLevel(xp),claimed=Array.isArray(data.claimed_tasks)?data.claimed_tasks:[];
  fanProgressCache={...data,xp,credits,level,claimed,state};
  $('levelName').textContent=level.name;$('levelNumber').textContent=level.index.toLocaleString('fa-IR');$('xpTotal').textContent=xp.toLocaleString('fa-IR');$('creditBalance').textContent=credits.toLocaleString('fa-IR');
- $('fanLevel').textContent=level.index.toLocaleString('fa-IR');$('fanPoints').textContent=credits.toLocaleString('fa-IR');
+ $('fanLevel').textContent=level.index.toLocaleString('fa-IR');
  const base=level.xp,next=level.next?.xp||base,percent=level.next?Math.max(0,Math.min(100,(xp-base)/(next-base)*100)):100;
  $('xpBar').style.width=percent+'%';$('xpProgressText').textContent=level.next?(next-xp).toLocaleString('fa-IR')+' تجربه تا سطح «'+level.next.name+'»':'بالاترین سطح فعلی را فتح کرده‌ای.';
  $('achievementRank').textContent=level.name;$('achievementSummary').textContent='سطح '+level.index+' · '+xp.toLocaleString('fa-IR')+' تجربه ثبت‌شده';
@@ -107,10 +108,10 @@ async function loadFanProgress(){
   const desc=document.createElement('p');desc.textContent=task.desc;const action=smallButton(done?'دریافت‌شده':ready?'دریافت پاداش':'هنوز تکمیل نشده',async()=>{if(done||!ready)return;action.disabled=true;const {error}=await sb.rpc('claim_fan_task',{p_task_key:task.key});action.disabled=false;if(error){say('دریافت پاداش ناموفق: '+err(error),'error');return}await loadFanProgress();say('پاداش مأموریت دریافت شد.','ok')});action.disabled=done||!ready;card.append(top,desc,action);tasks.append(card)
  });
  const owned=Array.isArray(data.owned_rewards)?data.owned_rewards:[],shop=$('fanRewardShop');shop.replaceChildren();
- FAN_SHOP.forEach(item=>{const has=owned.includes(item.key),active=data.active_home_skin===item.key,card=document.createElement('article');card.className='fan-reward-card';
+ FAN_SHOP.forEach(item=>{const has=item.key==='default'||owned.includes(item.key),active=data.active_home_skin===item.key||(!data.active_home_skin&&item.key==='default'),card=document.createElement('article');card.className='fan-reward-card';
   const swatch=document.createElement('div');swatch.className='reward-swatch';swatch.style.setProperty('--swatch',item.swatch);
   const title=document.createElement('strong');title.textContent=item.title;const desc=document.createElement('small');desc.textContent=item.desc;const price=document.createElement('span');price.className='reward-price';price.textContent=has?'دریافت‌شده':item.cost.toLocaleString('fa-IR')+' اعتبار';
-  const action=smallButton(active?'فعال است':has?'فعال‌سازی':'دریافت جایزه',async()=>{action.disabled=true;let result;if(has)result=await sb.rpc('set_my_fan_skin',{p_skin:item.key});else{result=await sb.rpc('redeem_fan_reward',{p_reward_key:item.key});if(!result.error)result=await sb.rpc('set_my_fan_skin',{p_skin:item.key})}action.disabled=false;if(result.error){say('عملیات فروشگاه ناموفق: '+err(result.error),'error');return}await loadFanProgress();say(has?'پوسته صفحه اصلی فعال شد.':'پوسته خریداری و فعال شد.','ok')});action.disabled=active||(!has&&credits<item.cost);
+  const action=smallButton(active?'فعال است':has?'فعال‌سازی':'دریافت جایزه',async()=>{action.disabled=true;let result;if(item.key==='default'||has)result=await sb.rpc('set_my_fan_skin',{p_skin:item.key});else{result=await sb.rpc('redeem_fan_reward',{p_reward_key:item.key});if(!result.error)result=await sb.rpc('set_my_fan_skin',{p_skin:item.key})}action.disabled=false;if(result.error){say('عملیات فروشگاه ناموفق: '+err(result.error),'error');return}await loadFanProgress();say(has?'پوسته صفحه اصلی فعال شد.':'پوسته خریداری و فعال شد.','ok')});action.disabled=active||(!has&&credits<item.cost);
   card.append(swatch,title,desc,price,action);shop.append(card)
  });
  const badges=$('achievementGrid');if(badges){badges.replaceChildren();FAN_LEVELS.forEach((item,i)=>{const unlocked=xp>=item.xp,el=document.createElement('article');el.className='achievement'+(unlocked?'':' locked');const icon=document.createElement('span');icon.className='badge-icon';icon.textContent=['⚽','⚑','⌕','♜','🏆','✦','👑'][i];const name=document.createElement('strong');name.textContent=item.name;const desc=document.createElement('small');desc.textContent=unlocked?'سطح باز شده':'نیازمند '+item.xp.toLocaleString('fa-IR')+' تجربه';el.append(icon,name,desc);badges.append(el)})}
