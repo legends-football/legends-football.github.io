@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/admin-control-room.css?v=1">
+<link rel="stylesheet" href="../../assets/css/admin-control-room.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../config.js"></script>
 </head>
@@ -84,7 +84,7 @@
       <section class="view" id="libraryView">
         <div class="library-heading"><div><p class="eyebrow">CONTENT OPERATIONS</p><h1>کتابخانه باشگاه‌ها</h1><p class="welcome-copy">پرونده‌ها را پیدا کن، اصلاح کن، پیش‌نمایش بگیر و با کنترل منبع منتشر کن.</p></div><button class="primary-btn" id="libraryNew">＋ پرونده جدید</button></div>
         <div class="library-toolbar surface">
-          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="نام باشگاه، شناسه یا لیگ را جست‌وجو کن…"></div>
+          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام باشگاه، شناسه یا لیگ… (Ctrl + K)"></div>
           <select id="leagueFilter" aria-label="فیلتر لیگ"><option value="all">همه لیگ‌ها</option><option value="PL">لیگ برتر انگلیس</option><option value="PD">لالیگا</option><option value="SA">سری آ</option><option value="BL1">بوندس‌لیگا</option><option value="FL1">لیگ ۱ فرانسه</option></select>
           <select id="statusFilter" aria-label="فیلتر وضعیت"><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select>
           <button class="subtle-btn" id="refreshBtn">↻ تازه‌سازی</button>
@@ -137,6 +137,6 @@
     </div>
   </main>
 </div>
-<script src="../../assets/js/admin-control-room.js?v=1"></script>
+<script src="../../assets/js/admin-control-room.js?v=2"></script>
 </body>
 </html>
