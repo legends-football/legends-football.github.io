@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v9:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=23')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=25')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -151,3 +151,14 @@ if (/<script[^>]+src=[\"']assets\/js\/dossier-data\.js/i.test(deferredDossierHtm
 if (!deferredDossierClubApp.includes('ensureDossierData()') || !deferredDossierClubApp.includes('legends:dossier-data-ready') || !deferredDossierFeatures.includes("addEventListener('legends:dossier-data-ready'")) throw new Error('Deferred dossier loader or refresh hook missing');
 
 console.log(JSON.stringify({ pages, staticClubs: clubs.length, staticDossiers: dossiers.length, leagues: [...allowed], externalizedStylesAndScripts: true }, null, 2));
+
+const predictionSettlementSource = readFileSync(resolve(root, 'supabase/functions/settle-predictions/index.ts'), 'utf8');
+const predictionSettlementMigration = readFileSync(resolve(root, 'supabase/migrations/20261214175500_settle_fan_prediction_rewards.sql'), 'utf8');
+for (const token of ['api.football-data.org/v4/matches/', 'match?.status !== "FINISHED"', 'settle_fan_prediction', 'SERVICE_ROLE_KEY']) {
+  if (!predictionSettlementSource.includes(token)) throw new Error('Secure prediction settlement is missing: ' + token);
+}
+for (const token of ["auth.role()", "settled_at is null", "credits", "xp_total", "service_role"]) {
+  if (!predictionSettlementMigration.includes(token)) throw new Error('Prediction wallet reward migration is missing: ' + token);
+}
+if (!liveRuntime.includes('const settled=Boolean(saved.settled_at),reward=Number(saved.points||0)')) throw new Error('Prediction cards must display settlement and earned rewards');
+if (!liveRuntime.includes("x==='برد'?'ب':x==='باخت'?'ب':'م'")) throw new Error('Recent form loss marker must use the requested Persian label');
