@@ -62,11 +62,11 @@ const liveFunctionPath = resolve(root, 'supabase/functions/live-football/index.t
 if (!existsSync(liveFunctionPath)) throw new Error('Live football Edge Function source is missing from the repository');
 const liveFunction = readFileSync(liveFunctionPath, 'utf8');
 if (!liveFunction.includes('"X-Unfold-Lineups": "true"')) throw new Error('Match detail requests must unfold official lineups from the provider');
-if (!liveFunction.includes('match-v7:')) throw new Error('Match cache key must be versioned when lineup payload shape changes');
+if (!liveFunction.includes('match-v8:')) throw new Error('Match cache key must be versioned when lineup payload shape changes');
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=20')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=21')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
