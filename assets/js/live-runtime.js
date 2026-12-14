@@ -325,10 +325,10 @@
   if(!predictionCanSubmit(m)){openPredictionId=null;render();return}
   const home=Number(form.elements.homeGoals.value),away=Number(form.elements.awayGoals.value);
   if(!Number.isInteger(home)||!Number.isInteger(away)||home<0||away<0||home>20||away>20){const msg=form.querySelector('.lf-prediction-message');if(msg)msg.textContent='تعداد گل باید عددی بین صفر تا ۲۰ باشد.';return}
-  predictionBusy.add(id);render();
+  predictionBusy.add(id);const submit=form.querySelector('.lf-predict-submit');if(submit){submit.disabled=true;submit.textContent='در حال ثبت…'}
   try{const {data,error}=await client.rpc('submit_fan_prediction',{p_match_id:id,p_match:m,p_home_goals:home,p_away_goals:away});if(error)throw error;myPredictions.set(id,{match_id:id,home_goals:home,away_goals:away,points:0,settled_at:null});openPredictionId=null;render()}
-  catch(error){predictionBusy.delete(id);render();const msg=list.querySelector('[data-predict-message="'+id+'"]');if(msg)msg.textContent=error?.message||'ثبت پیش‌بینی انجام نشد؛ دوباره تلاش کن.';console.warn('[LEGENDS] prediction submit failed',error)}
-  finally{predictionBusy.delete(id);render()}
+  catch(error){const msg=form.querySelector('.lf-prediction-message');if(msg)msg.textContent=error?.message||'ثبت پیش‌بینی انجام نشد؛ دوباره تلاش کن.';if(submit){submit.disabled=false;submit.textContent='ثبت دوباره'}console.warn('[LEGENDS] prediction submit failed',error)}
+  finally{predictionBusy.delete(id)}
  });
  $('lf-day-strip')?.addEventListener('click',e=>{const b=e.target.closest('[data-day]');if(!b)return;selectedDay=b.dataset.day;userSelectedDay=true;showAllMatches=false;render()}); $('lf-refresh').addEventListener('click',()=>load(true));$('lf-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;filter=b.dataset.filter;showAllMatches=false;$('lf-tabs').querySelectorAll('.live-tab').forEach(x=>x.classList.toggle('active',x===b));render()});$('lf-competition-filter')?.addEventListener('change',e=>{competitionFilter=e.target.value;showAllMatches=false;render()});$('lf-match-search')?.addEventListener('input',e=>{matchSearch=e.target.value||'';showAllMatches=false;render()});renderDayStrip();load(true);setInterval(()=>{if(!document.hidden)load(false)},60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load(true)});
 })();
