@@ -125,8 +125,10 @@ for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWi
   if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
 if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/site-features.js?v=8')) {
-  throw new Error('Site feature cache-bust version was not updated');
+const siteIndex = readFileSync(resolve(root, 'index.html'), 'utf8');
+const featureLoader = readFileSync(resolve(root, 'assets/js/feature-loader.js'), 'utf8');
+if (!siteIndex.includes('assets/js/feature-loader.js?v=1') || !featureLoader.includes('assets/js/site-features.js?v=9')) {
+  throw new Error('Deferred site feature loader or cache-bust version was not updated');
 }
 
 

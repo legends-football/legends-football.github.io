@@ -171,10 +171,29 @@ async function loadLegendCardImage(img){
  }
  if(src&&img.isConnected){img.src=src;img.hidden=false}
 }
+let legendImageObserver=null;
 function observeLegendImages(){
  const imgs=[...$('lv-grid').querySelectorAll('[data-player-image]')];
- // Load portraits immediately: hidden tabs can prevent IntersectionObserver from firing.
- imgs.forEach(img=>{loadLegendCardImage(img).catch(()=>{img.hidden=true})});
+ if(!('IntersectionObserver' in window)){
+  imgs.slice(0,4).forEach(img=>{if(img.dataset.imageRequested)return;img.dataset.imageRequested='1';loadLegendCardImage(img).catch(()=>{img.hidden=true})});
+  return;
+ }
+ if(!legendImageObserver){
+  legendImageObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    const img=entry.target;legendImageObserver.unobserve(img);
+    if(img.dataset.imageRequested)return;
+    img.dataset.imageRequested='1';
+    loadLegendCardImage(img).catch(()=>{img.hidden=true});
+   });
+  },{rootMargin:'320px 0px',threshold:0});
+ }
+ imgs.forEach(img=>{
+  if(img.dataset.imageRequested||img.dataset.imageObserved)return;
+  img.dataset.imageObserved='1';
+  legendImageObserver.observe(img);
+ });
 }
 const WIKI_ARCHIVE_CACHE=new Map();
 async function fetchWikiArchiveArticle(query,faQuery){

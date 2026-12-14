@@ -47,9 +47,21 @@
  let cached=null;try{cached=JSON.parse(localStorage.getItem(CACHE)||'null')}catch{}
  if(cached?.savedAt&&Date.now()-cached.savedAt<12*60*60*1000){try{apply(cached.data);return}catch(e){localStorage.removeItem(CACHE)}}
  window.LEGENDS_LEAGUE_HYDRATION_STATUS={complete:false,total:base.length,season:'2026/27',message:'فهرست کامل لیگ‌ها در حال بررسی است'};
- Promise.all(Object.keys(EXPECTED).map(async code=>{
-  const r=await fetch(ENDPOINT+'?type=teams&competition='+code,{headers:{Accept:'application/json',apikey:ANON,Authorization:'Bearer '+ANON},cache:'no-store',signal:AbortSignal.timeout(25000)});
-  const d=await r.json();if(!r.ok||!Array.isArray(d.teams))throw new Error('league '+code+' unavailable');return [code,d.teams];
- })).then(entries=>{const data=Object.fromEntries(entries);apply(data);localStorage.setItem(CACHE,JSON.stringify({savedAt:Date.now(),data}));location.reload()})
+ const runHydration=()=>Promise.all(Object.keys(EXPECTED).map(async code=>{
+  const url=ENDPOINT+'?type=teams&competition='+code;
+  const response=window.LEGENDS_API_FETCH
+   ? await window.LEGENDS_API_FETCH(url,{headers:{Accept:'application/json',apikey:ANON,Authorization:'Bearer '+ANON},signal:AbortSignal.timeout(25000)})
+   : await fetch(url,{headers:{Accept:'application/json',apikey:ANON,Authorization:'Bearer '+ANON},cache:'no-store',signal:AbortSignal.timeout(25000)});
+  const d=await response.json();if(!response.ok||!Array.isArray(d.teams))throw new Error('league '+code+' unavailable');return [code,d.teams];
+ })).then(entries=>{
+  const data=Object.fromEntries(entries);apply(data);
+  try{localStorage.setItem(CACHE,JSON.stringify({savedAt:Date.now(),data}))}catch(_){}
+  window.dispatchEvent(new CustomEvent('legends:clubs-updated',{detail:window.LEGENDS_LEAGUE_HYDRATION_STATUS}));
+  if(typeof window.renderClubs==='function')window.renderClubs();
+  if(typeof window.renderTrophyVault==='function')window.renderTrophyVault();
+  if(typeof window.renderCompare==='function')window.renderCompare();
+ })
  .catch(error=>{window.LEGENDS_LEAGUE_HYDRATION_STATUS={complete:false,total:base.length,season:'2026/27',message:String(error?.message||error)};console.warn('LEGENDS: kept previous archive because the full 96-club roster was not verified',error)});
+ const scheduleHydration=()=>{if('requestIdleCallback' in window)requestIdleCallback(runHydration,{timeout:3500});else setTimeout(runHydration,1800)};
+ if(document.readyState==='complete')scheduleHydration();else window.addEventListener('load',scheduleHydration,{once:true});
 })();
