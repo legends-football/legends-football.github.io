@@ -130,7 +130,7 @@ async function remove(){
 }
 function addText(parent,tag,value,className){const el=document.createElement(tag);el.textContent=value;if(className)el.className=className;parent.append(el);return el}
 function preview(){
- let p;try{p=payloadFromForm()}catch(e){status(e.message,'error');return}
+ let p,sources;try{p=payloadFromForm();sources=validSources(JSON.parse($('adminSources').value||'[]'))}catch(e){status('پیش‌نمایش ممکن نیست: '+e.message,'error');return}
  const root=$('adminPreviewContent');root.replaceChildren();
  const name=$('adminClubName').value.trim()||'نام باشگاه';
  addText(root,'h3',name,'preview-title');
@@ -140,7 +140,6 @@ function preview(){
  for(const [label,key] of [['ورزشگاه','stadium'],['دوره‌ها','era'],['اسطوره‌ها','legends'],['هویت فوتبالی','identity'],['مبنای شمارش','countingPolicy']])if(p[key]){const box=document.createElement('article');addText(box,'strong',label);addText(box,'p',text(p[key]));grid.append(box)}
  if(p.honours&&typeof p.honours==='object'){const box=document.createElement('article');addText(box,'strong','افتخارات (داده تکمیلی)');addText(box,'pre',JSON.stringify(p.honours,null,2));grid.append(box)}
  root.append(grid);
- const sources=validSources(safeJson($('adminSources').value||'[]',[]));
  if(sources.length){addText(root,'h4','منابع ثبت‌شده');sources.forEach(s=>{const line=document.createElement('p');line.className='preview-source';const a=document.createElement('a');a.href=s.url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=s.title;line.append(a);if(s.description)addText(line,'span',' — '+s.description);root.append(line)})}
  $('adminPreviewBox').classList.remove('hidden');
 }
