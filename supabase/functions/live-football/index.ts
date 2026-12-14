@@ -292,18 +292,22 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
     let payload = result.payload;
     let candidates = Array.isArray(payload?.response) ? payload.response : [];
     const primaryHasErrors = Array.isArray(payload?.errors) && payload.errors.length > 0;
+    console.info("API-Football fixture primary search", JSON.stringify({ league, season, from, to, httpStatus: response.status, results: payload?.results ?? null, candidateCount: candidates.length, errors: payload?.errors ?? null }));
     if (response.status === 429) return { ...match, lineupStatus: "rate_limited" };
     if (!response.ok && ![400, 403].includes(response.status)) return { ...match, lineupStatus: "provider_error" };
 
     // Some API-Football plans do not expose every season. Retry once without the
     // season filter; fixtures supports league + from/to independently.
     if (!response.ok || primaryHasErrors || candidates.length === 0) {
-      const fallbackQuery = new URLSearchParams({ league: String(league), from, to });
+      const fallbackFrom = new Date(kickoff - 3 * 86400000).toISOString().slice(0, 10);
+      const fallbackTo = new Date(kickoff + 3 * 86400000).toISOString().slice(0, 10);
+      // API-Football requires the season parameter; omitting it returns a misleading empty response.
+      const fallbackQuery = new URLSearchParams({ league: String(league), season: String(season), from: fallbackFrom, to: fallbackTo });
       result = await requestFixtures(fallbackQuery);
       response = result.response;
       payload = result.payload;
       candidates = Array.isArray(payload?.response) ? payload.response : [];
-      queryMode = "date_range_without_season";
+      queryMode = "date_range_expanded_with_season";
       console.info("API-Football fixture fallback search", JSON.stringify({
         league, season, from, to, httpStatus: response.status,
         results: payload?.results ?? null, candidateCount: candidates.length,
