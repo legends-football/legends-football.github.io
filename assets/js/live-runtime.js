@@ -269,7 +269,7 @@
   select.innerHTML='<option value="all">همه رقابت‌ها</option>'+Array.from(choices.entries()).sort((a,b)=>a[1].localeCompare(b[1],'fa')).map(([key,label])=>'<option value="'+esc(key)+'">'+esc(label)+'</option>').join('');select.value=competitionFilter;
  }
  const predictionClient=()=>window.LEGENDS_SUPABASE_CLIENT||null;
- let predictionUser=null,openPredictionId=null,predictionBusy=new Set(),myPredictions=new Map();
+ let predictionUser=null,openPredictionId=null,predictionBusy=new Set(),myPredictions=new Map(),lastSettlementAttempt=0;
  const predictionEsc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function predictionCanSubmit(m){const t=Date.parse(m?.utcDate||'');return Number.isFinite(t)&&t>Date.now()+120000&&!liveStates.includes(m.status)&&!finishedStates.includes(m.status)&&!['POSTPONED','CANCELLED'].includes(m.status)}
  function predictionPanel(m){
@@ -288,6 +288,7 @@
   try{
    const {data:{session}}=await client.auth.getSession();predictionUser=session?.user||null;myPredictions.clear();
    if(!predictionUser){if(list)render();return}
+   if(session?.access_token&&Date.now()-lastSettlementAttempt>120000){lastSettlementAttempt=Date.now();try{await fetch('https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/settle-predictions',{method:'POST',headers:{'Content-Type':'application/json','apikey':'sb_publishable_Zo5EYx1Yl5wMGc1GWcQBBA_I-lF9ZDR','Authorization':'Bearer '+session.access_token},body:'{}'});}catch(settlementError){console.warn('[LEGENDS] prediction settlement check failed',settlementError?.message||settlementError)}}
    const ids=matches.map(m=>String(m.id)).filter(Boolean);
    if(ids.length){const {data,error}=await client.from('fan_predictions').select('match_id,home_goals,away_goals,points,settled_at').in('match_id',ids);if(error)throw error;(data||[]).forEach(p=>myPredictions.set(String(p.match_id),p))}
    render();
