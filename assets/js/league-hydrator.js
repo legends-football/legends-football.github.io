@@ -62,5 +62,6 @@
   if(typeof window.renderCompare==='function')window.renderCompare();
  })
  .catch(error=>{window.LEGENDS_LEAGUE_HYDRATION_STATUS={complete:false,total:base.length,season:'2026/27',message:String(error?.message||error)};console.warn('LEGENDS: kept previous archive because the full 96-club roster was not verified',error)});
- if('requestIdleCallback' in window)requestIdleCallback(runHydration,{timeout:3500});else setTimeout(runHydration,1800);
+ const scheduleHydration=()=>{if('requestIdleCallback' in window)requestIdleCallback(runHydration,{timeout:3500});else setTimeout(runHydration,1800)};
+ if(document.readyState==='complete')scheduleHydration();else window.addEventListener('load',scheduleHydration,{once:true});
 })();
