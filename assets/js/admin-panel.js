@@ -17,7 +17,7 @@ function clearDirty(){dirty=false;$('adminDirty')?.classList.add('hidden')}
 function setVisible(on){$('adminPanel')?.classList.toggle('hidden',!on);$('adminNav')?.classList.toggle('hidden',!on);$('adminTopNav')?.classList.toggle('hidden',!on)}
 function safeJson(value,fallback){try{return JSON.parse(value)}catch{return fallback}}
 function payloadFromForm(){
- const existing=safeJson($('adminPayload').value||'{}',{});
+ let existing;try{existing=JSON.parse($('adminPayload').value||'{}')}catch(e){throw new Error('JSON محتوای تکمیلی معتبر نیست: '+e.message)}
  if(!existing||Array.isArray(existing)||typeof existing!=='object')throw new Error('محتوای تکمیلی باید یک شیء JSON باشد.');
  const payload={...existing};
  const description=$('adminDescription').value.trim();if(description)payload.clubDescription=description;else delete payload.clubDescription;
@@ -101,6 +101,7 @@ function validSources(value){
 async function save(){
  if(!adminActive||!sb()||!user())return;
  const key=$('adminClubKey').value.trim(),name=$('adminClubName').value.trim(),league=$('adminLeagueCode').value,publish=$('adminStatus').value;
+ if(!selectedKey&&rows.some(r=>r.club_key===key)){status('این شناسه از قبل وجود دارد؛ برای ویرایش، پرونده را از فهرست انتخاب کن.','error');return}
  if(key.length<3||key.length>120||!name){status('شناسه یکتا (حداقل ۳ نویسه) و نام باشگاه الزامی است.','error');return}
  if(!/^[a-zA-Z0-9:_-]+$/.test(key)){status('شناسه فقط می‌تواند شامل حروف انگلیسی، عدد، دونقطه، خط تیره و زیرخط باشد.','error');return}
  let payload,sources;
