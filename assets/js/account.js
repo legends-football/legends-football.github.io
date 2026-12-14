@@ -20,7 +20,7 @@ async function loadPredictionCenter(matches){
  const saved=new Map((mine||[]).map(x=>[String(x.match_id),x]));
  const settled=(mine||[]).filter(x=>x.settled_at);
  $('predictionCount').textContent=(mine||[]).length.toLocaleString('fa-IR');
- $('fanPoints').textContent=settled.reduce((n,x)=>n+Number(x.points||0),0).toLocaleString('fa-IR');
+ $('predictionPoints').textContent=settled.reduce((n,x)=>n+Number(x.points||0),0).toLocaleString('fa-IR');
  const upcoming=(matches||[]).filter(m=>m&&m.id!==undefined&&m.utcDate&&new Date(m.utcDate)>new Date()&&['SCHEDULED','TIMED'].includes(m.status)).slice(0,8);
  root.replaceChildren();
  if(!upcoming.length){const e=document.createElement('div');e.className='fan-empty';e.textContent='در حال حاضر مسابقه‌ی آینده‌ای از تیم‌های کلکسیونت در داده‌های سرویس پیدا نشد.';root.append(e);return}
