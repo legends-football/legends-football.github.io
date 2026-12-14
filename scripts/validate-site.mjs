@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v9:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=25')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=26')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
@@ -162,3 +162,9 @@ for (const token of ["auth.role()", "settled_at is null", "credits", "xp_total",
 }
 if (!liveRuntime.includes('const settled=Boolean(saved.settled_at),reward=Number(saved.points||0)')) throw new Error('Prediction cards must display settlement and earned rewards');
 if (!liveRuntime.includes("x==='برد'?'ب':x==='باخت'?'ب':'م'")) throw new Error('Recent form loss marker must use the requested Persian label');
+
+const accountPredictionSource = readFileSync(resolve(root, 'assets/js/account.js'), 'utf8');
+if (accountPredictionSource.includes("rpc('submit_fan_prediction'")) throw new Error('Account dashboard must be read-only for predictions');
+if (!accountPredictionSource.includes('actual_home_goals,actual_away_goals') || !accountPredictionSource.includes('predictionOverview')) throw new Error('Account prediction results/history preview is missing');
+const predictionScoreMigration = readFileSync(resolve(root, 'supabase/migrations/20261214182000_prediction_official_scores.sql'), 'utf8');
+for (const token of ['actual_home_goals', 'actual_away_goals', 'settled_at = now()']) { if (!predictionScoreMigration.includes(token)) throw new Error('Official prediction score storage is missing: ' + token); }
