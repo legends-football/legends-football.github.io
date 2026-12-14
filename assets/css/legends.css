@@ -1073,3 +1073,8 @@ img[loading="lazy"]{content-visibility:auto}
 #lf-standings .lf-zone-legend .europa:before{background:#65a9ef}#lf-standings .lf-zone-legend .conference:before{background:#b58cff}
 #lf-standings .lf-zone-legend .relegation:before{background:#ef737d}#lf-standings .lf-zone-legend .relegation-playoff:before{background:#e6b65f}
 @media(max-width:390px){#lf-standings .lf-standings-table th,#lf-standings .lf-standings-table td{padding:7px 1px;font-size:9px}#lf-standings .lf-standings-team{font-size:9px}#lf-standings .lf-table-form i{width:14px;height:14px}}
+
+body[data-fan-skin="skin_cyan"]{--gold:#63e8ff;--gold2:#c9f8ff;--blue:#63e8ff;--green:#87f4e3}
+body[data-fan-skin="skin_violet"]{--gold:#bd91ff;--gold2:#e5d5ff;--blue:#a991ff;--green:#c0a3ff}
+body[data-fan-skin="skin_crimson"]{--gold:#ff7888;--gold2:#ffd0d5;--blue:#ff9aa7;--green:#ffb1a3}
+body[data-fan-skin="skin_stadium"]{--gold:#8de0a0;--gold2:#d5ffe0;--blue:#9ee7bb;--green:#78e6a1}
