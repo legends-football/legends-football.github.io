@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../../assets/css/admin-control-room.css?v=1">
+<link rel="stylesheet" href="../../assets/css/admin-control-room.css?v=2">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="../config.js"></script>
 </head>
@@ -62,12 +62,29 @@
             <div class="integrity-note"><span>✦</span><p><b>اصل صحت اطلاعات</b><small>برای انتشار هر پرونده، حداقل یک منبع معتبر ثبت کن. داده بدون پشتوانه را منتشر نکن.</small></p></div>
           </section>
         </div>
+        <div class="insight-grid">
+          <section class="surface insight-surface">
+            <div class="surface-head"><div><p class="eyebrow">EDITORIAL ACTIVITY</p><h2>فعالیت هفت روز اخیر</h2></div><span class="insight-period">۷ روز گذشته</span></div>
+            <div id="activityChart" class="activity-chart" role="img" aria-label="تعداد پرونده‌های ویرایش‌شده در هفت روز گذشته"></div>
+            <p id="activitySummary" class="insight-footnote">بر اساس تاریخ آخرین ویرایش پرونده‌ها</p>
+          </section>
+          <section class="surface insight-surface">
+            <div class="surface-head"><div><p class="eyebrow">CONTENT QUALITY</p><h2>سلامت محتوای کتابخانه</h2></div><span class="insight-period">داده واقعی</span></div>
+            <div class="quality-list">
+              <div class="quality-item"><div><span>دارای منبع</span><b id="qualitySources">—</b></div><div class="quality-track"><i id="qualitySourcesBar"></i></div></div>
+              <div class="quality-item"><div><span>دارای معرفی</span><b id="qualityDescriptions">—</b></div><div class="quality-track"><i id="qualityDescriptionsBar"></i></div></div>
+              <div class="quality-item"><div><span>دارای ورزشگاه</span><b id="qualityStadiums">—</b></div><div class="quality-track"><i id="qualityStadiumsBar"></i></div></div>
+              <div class="quality-item"><div><span>دارای اسطوره‌ها</span><b id="qualityLegends">—</b></div><div class="quality-track"><i id="qualityLegendsBar"></i></div></div>
+            </div>
+            <p class="insight-footnote">این شاخص‌ها فقط کامل‌بودن فیلدها را می‌سنجند؛ صحت تاریخی محتوا را تأیید نمی‌کنند.</p>
+          </section>
+        </div>
         <div class="bottom-note"><span>i</span> این نسخه فقط پرونده‌های موجود در جدول <code>club_dossier_overrides</code> را مدیریت می‌کند؛ داده‌های اصلی باشگاه‌ها و نتایج مسابقات دست‌نخورده می‌مانند.</div>
       </section>
       <section class="view" id="libraryView">
         <div class="library-heading"><div><p class="eyebrow">CONTENT OPERATIONS</p><h1>کتابخانه باشگاه‌ها</h1><p class="welcome-copy">پرونده‌ها را پیدا کن، اصلاح کن، پیش‌نمایش بگیر و با کنترل منبع منتشر کن.</p></div><button class="primary-btn" id="libraryNew">＋ پرونده جدید</button></div>
         <div class="library-toolbar surface">
-          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="نام باشگاه، شناسه یا لیگ را جست‌وجو کن…"></div>
+          <div class="search-wrap"><span>⌕</span><input id="searchInput" type="search" placeholder="جست‌وجو در نام باشگاه، شناسه یا لیگ… (Ctrl + K)"></div>
           <select id="leagueFilter" aria-label="فیلتر لیگ"><option value="all">همه لیگ‌ها</option><option value="PL">لیگ برتر انگلیس</option><option value="PD">لالیگا</option><option value="SA">سری آ</option><option value="BL1">بوندس‌لیگا</option><option value="FL1">لیگ ۱ فرانسه</option></select>
           <select id="statusFilter" aria-label="فیلتر وضعیت"><option value="all">همه وضعیت‌ها</option><option value="published">منتشرشده</option><option value="draft">پیش‌نویس</option></select>
           <button class="subtle-btn" id="refreshBtn">↻ تازه‌سازی</button>
@@ -120,6 +137,6 @@
     </div>
   </main>
 </div>
-<script src="../../assets/js/admin-control-room.js?v=1"></script>
+<script src="../../assets/js/admin-control-room.js?v=2"></script>
 </body>
 </html>
