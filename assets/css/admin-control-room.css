@@ -133,3 +133,24 @@ body{
  .editor-tab{padding:8px 11px}
  .editor-actions>*{min-width:0}
 }
+
+/* Editorial intelligence widgets */
+.insight-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;margin-top:17px}
+.insight-surface{padding:21px 22px;min-width:0}
+.insight-period{font-size:9px;color:var(--muted);padding:6px 9px;border:1px solid var(--line);border-radius:8px;white-space:nowrap}
+.activity-chart{height:166px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:end;gap:12px;padding:17px 5px 0}
+.activity-column{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+.activity-column>b{font:700 10px 'Barlow Condensed',sans-serif;color:#aab8c7}
+.activity-track{height:105px;width:min(100%,30px);display:flex;align-items:flex-end;overflow:hidden;border-radius:7px 7px 3px 3px;background:rgba(255,255,255,.035)}
+.activity-track i{display:block;width:100%;min-height:2px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#d6ff9e,var(--cyan));transition:height .35s ease}
+.activity-track i.has-activity{box-shadow:0 0 16px rgba(184,243,107,.13)}
+.activity-column small{font-size:9px;color:var(--muted);white-space:nowrap}
+.insight-footnote{font-size:9px;color:#7f8ea0;margin:13px 0 0}
+.quality-list{display:grid;gap:16px;margin-top:20px}
+.quality-item>div:first-child{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:7px}
+.quality-item span{font-size:10px;color:#b8c5d3}
+.quality-item b{font:700 11px 'Barlow Condensed',sans-serif;color:var(--text);direction:ltr}
+.quality-track{height:6px;background:rgba(255,255,255,.055);border-radius:99px;overflow:hidden}
+.quality-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#d6ff9e,var(--cyan));transition:width .4s ease}
+@media(max-width:900px){.insight-grid{grid-template-columns:1fr}}
+@media(max-width:680px){.insight-grid{gap:11px;margin-top:11px}.insight-surface{padding:15px}.activity-chart{height:145px;gap:7px}.activity-track{height:90px;width:min(100%,26px)}.quality-list{gap:13px}}
