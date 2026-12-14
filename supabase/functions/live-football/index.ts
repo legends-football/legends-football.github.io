@@ -299,7 +299,10 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
     // Some API-Football plans do not expose every season. Retry once without the
     // season filter; fixtures supports league + from/to independently.
     if (!response.ok || primaryHasErrors || candidates.length === 0) {
-      const fallbackFrom = new Date(kickoff - 3 * 86400000).toISOString().slice(0, 10);\n      const fallbackTo = new Date(kickoff + 3 * 86400000).toISOString().slice(0, 10);\n      // API-Football requires the season parameter; omitting it returns a misleading empty response.\n      const fallbackQuery = new URLSearchParams({ league: String(league), season: String(season), from: fallbackFrom, to: fallbackTo });
+      const fallbackFrom = new Date(kickoff - 3 * 86400000).toISOString().slice(0, 10);
+      const fallbackTo = new Date(kickoff + 3 * 86400000).toISOString().slice(0, 10);
+      // API-Football requires the season parameter; omitting it returns a misleading empty response.
+      const fallbackQuery = new URLSearchParams({ league: String(league), season: String(season), from: fallbackFrom, to: fallbackTo });
       result = await requestFixtures(fallbackQuery);
       response = result.response;
       payload = result.payload;
