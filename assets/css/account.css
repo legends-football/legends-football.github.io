@@ -267,7 +267,6 @@ footer{text-align:center;padding:34px 0 8px;color:var(--muted);font-size:12px}
 
 
 /* LEGENDS member hub — premium visual system */
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Barlow+Condensed:wght@600;700;800;900&display=swap');
 :root{--bg:#070a10;--panel:#0d1420;--panel2:#121d2b;--line:rgba(158,181,207,.15);--gold:#b7ff5b;--text:#f2f6f8;--muted:#91a0b2;--green:#b7ff5b;--red:#ff8798;--shadow:0 22px 65px rgba(0,0,0,.32)}
 :root[data-theme=light]{--bg:#eef2f5;--panel:#fff;--panel2:#f4f7f8;--line:#dce4e8;--gold:#548b1b;--text:#17232b;--muted:#667782;--green:#548b1b;--shadow:0 18px 50px rgba(26,46,54,.09)}
 body{font-family:'Vazirmatn',Tahoma,sans-serif;background:radial-gradient(ellipse at 5% 0%,rgba(183,255,91,.09),transparent 30%),radial-gradient(ellipse at 95% 12%,rgba(63,112,132,.13),transparent 34%),var(--bg)}
