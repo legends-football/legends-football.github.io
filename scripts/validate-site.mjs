@@ -2,7 +2,7 @@ import { readFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 
 const root = process.cwd();
-const pages = ['index.html', 'account/index.html'];
+const pages = ['index.html', 'account/index.html', 'account/admin/index.html'];
 const allowed = new Set(['Premier League', 'La Liga', 'Serie A', 'Bundesliga', 'Ligue 1']);
 for (const page of pages) {
   const html = readFileSync(resolve(root, page), 'utf8');
@@ -106,7 +106,13 @@ if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-
   throw new Error('Club dossier script cache-bust version was not updated');
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
-if (!accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Secure admin panel bundle is not linked');
+const adminHtml = readFileSync(resolve(root, 'account/admin/index.html'), 'utf8');
+if (!accountHtml.includes('href="/account/admin/"') || accountHtml.includes('../assets/js/admin-panel.js')) throw new Error('Account dashboard must link to the dedicated admin control room');
+if (!adminHtml.includes('../../assets/js/admin-control-room.js?v=1') || !adminHtml.includes('../../assets/css/admin-control-room.css?v=1')) throw new Error('Dedicated admin control room assets are not linked');
+const adminJs = readFileSync(resolve(root, 'assets/js/admin-control-room.js'), 'utf8');
+for (const token of ['user_roles', 'club_dossier_overrides', 'validSources', 'function preview()', 'function exportJson()']) {
+  if (!adminJs.includes(token)) throw new Error('Admin control room is missing required workflow: ' + token);
+}
 
 const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
 if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
