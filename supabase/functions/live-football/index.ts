@@ -173,6 +173,31 @@ function lineupNameKey(value: unknown): string {
     .replace(/\b(football club|club|fc|afc|cf|sc|ac|as|ss|ud|sv|calcio|de|the)\b/g, " ")
     .replace(/\s+/g, " ").trim();
 }
+async function readArchivedLineup(matchId: unknown) {
+  if (!cacheConfigured() || !/^\\d+$/.test(String(matchId ?? ""))) return null;
+  try {
+    const endpoint = new URL(`${SUPABASE_URL}/rest/v1/football_lineup_archive`);
+    endpoint.searchParams.set("select", "home_team,away_team,lineup_source,provider_match_id,archived_at");
+    endpoint.searchParams.set("match_id", `eq.${String(matchId)}`);
+    endpoint.searchParams.set("limit", "1");
+    const response = await fetch(endpoint, { headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}` }, signal: AbortSignal.timeout(5000) });
+    if (!response.ok) { console.warn("Lineup archive read failed:", response.status); return null; }
+    const rows = await response.json().catch(() => []);
+    return Array.isArray(rows) ? rows[0] || null : null;
+  } catch (error) { console.warn("Lineup archive read error:", error); return null; }
+}
+async function persistArchivedLineup(match: any, competitionCode: string) {
+  if (!cacheConfigured() || !/^\\d+$/.test(String(match?.id ?? "")) || !Array.isArray(match?.homeTeam?.lineup) || !match.homeTeam.lineup.length || !Array.isArray(match?.awayTeam?.lineup) || !match.awayTeam.lineup.length) return match;
+  try {
+    const response = await fetch(`${SUPABASE_URL}/rest/v1/football_lineup_archive?on_conflict=match_id`, {
+      method: "POST", headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
+      body: JSON.stringify({ match_id: Number(match.id), competition_code: competitionCode, home_team: match.homeTeam, away_team: match.awayTeam, lineup_source: match.lineupSource || "unknown", provider_match_id: match.lineupFixtureId == null ? null : String(match.lineupFixtureId), archived_at: new Date().toISOString() }),
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok) console.error("Lineup archive write failed:", response.status, await response.text().catch(() => ""));
+  } catch (error) { console.error("Lineup archive write error:", error); }
+  return match;
+}
 function lineupNameScore(a: unknown, b: unknown): number {
   const x = lineupNameKey(a), y = lineupNameKey(b);
   if (!x || !y) return 0;
@@ -229,12 +254,14 @@ async function enrichFromHighlightly(match: any, competitionCode: string, apiKey
   return { ...match, homeTeam: enrichedHome, awayTeam: enrichedAway, lineupStatus: "available", lineupSource: "Highlightly", lineupFixtureId: chosen.item.id, lineupFetchedAt: new Date().toISOString() };
 }
 async function enrichMatchLineups(match: any, competitionCode: string) {
+  const archived = await readArchivedLineup(match?.id);
+  if (archived) return { ...match, homeTeam: { ...(match.homeTeam || {}), ...(archived.home_team || {}) }, awayTeam: { ...(match.awayTeam || {}), ...(archived.away_team || {}) }, lineupStatus: "available", lineupSource: archived.lineup_source || "archive", lineupArchivedAt: archived.archived_at, lineupFixtureId: archived.provider_match_id || null };
   const highlightlyKey = Deno.env.get("HIGHLIGHTLY_API_KEY");
   let highlightlyStatus: string | null = null;
   if (highlightlyKey) {
     try {
       const highlighted = await enrichFromHighlightly(match, competitionCode, highlightlyKey);
-      if (highlighted.lineupStatus === "available") return highlighted;
+      if (highlighted.lineupStatus === "available") return await persistArchivedLineup(highlighted, competitionCode);
       highlightlyStatus = highlighted.lineupStatus || null;
       console.info("Highlightly lineup lookup", JSON.stringify({ competitionCode, home: match?.homeTeam?.name, away: match?.awayTeam?.name, status: highlightlyStatus }));
     } catch (error) {
@@ -322,7 +349,7 @@ async function enrichMatchLineups(match: any, competitionCode: string) {
     const enrichedHome = mapTeam(homeIsDirect ? apiHome : apiAway, match.homeTeam || {});
     const enrichedAway = mapTeam(homeIsDirect ? apiAway : apiHome, match.awayTeam || {});
     if (!enrichedHome.lineup.length && !enrichedAway.lineup.length) return { ...match, lineupStatus: "not_published" };
-    return { ...match, homeTeam: enrichedHome, awayTeam: enrichedAway, lineupStatus: "available", lineupSource: "API-Football", lineupFixtureId: chosen.fixture.id, lineupFetchedAt: new Date().toISOString() };
+    return await persistArchivedLineup({ ...match, homeTeam: enrichedHome, awayTeam: enrichedAway, lineupStatus: "available", lineupSource: "API-Football", lineupFixtureId: chosen.fixture.id, lineupFetchedAt: new Date().toISOString() }, competitionCode);
   } catch (error) {
     console.warn("API-Football lineup enrichment failed", error instanceof Error ? error.message : "unknown");
     return { ...match, lineupStatus: "provider_error" };
@@ -369,7 +396,7 @@ if (type === "team-form") {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               const matchCompetitions = requestedCompetition ? competition : [...allowedCompetitions].join(",");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 const cacheKey = type === "matches" ? `matches:${matchCompetitions}`
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     : type === "standings" ? `standings:${competition}`
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v8:${competition}:${matchId}`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v9:${competition}:${matchId}`
       : type === "teams" ? `teams:${competition}`
       : type === "h2h" ? `h2h-v5:${teamId}:${opponentId}` : `team-form:${teamId}:${limit}`;
 
