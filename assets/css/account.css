@@ -361,3 +361,6 @@ footer{font-family:'Barlow Condensed','Vazirmatn',sans-serif;letter-spacing:1px}
 @media(max-width:600px){.club-picker-results{grid-template-columns:1fr;max-height:270px}.club-picker-option{padding:9px 10px}.club-picker-option img{width:35px;height:35px;flex-basis:35px}}
 
 .favorite-club-details{display:grid;gap:4px;min-width:0}.favorite-club-details .itemtitle,.favorite-club-details .meta{white-space:normal;overflow-wrap:anywhere}
+
+/* Searchable club selector in profile and collection */
+.profile-club-results{position:relative;z-index:20;margin:8px 0 10px;max-height:250px;overflow:auto;background:var(--panel,#101927);border:1px solid var(--line);border-radius:13px;padding:7px;box-shadow:0 15px 35px #0007}.profile-club-results[hidden]{display:none}.club-picker-results[hidden]{display:none}.club-picker-option{width:100%;text-align:right}.club-picker-empty{padding:13px 10px;font-size:12px;line-height:1.9;color:var(--muted);text-align:center}.selected-club-preview{display:flex;align-items:center;gap:9px;min-height:42px;margin:8px 0}.selected-club-preview .selected-club-logo{width:34px;height:34px;flex:0 0 34px;object-fit:contain;background:#fff;border-radius:9px;padding:4px}
