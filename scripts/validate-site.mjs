@@ -66,7 +66,7 @@ if (!liveFunction.includes('match-v9:')) throw new Error('Match cache key must b
 for (const token of ['function renderPitchTeam', 'function matchEvents', 'lf-competition-filter', 'lf-match-search', 'lf-kpi-live', 'lf-lineup-unavailable', 'substitutions', 'bookings']) {
   if (!liveRuntime.includes(token)) throw new Error('Matchday center is missing required feature: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=22')) {
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/live-runtime.js?v=23')) {
   throw new Error('Matchday center script cache-bust version was not updated');
 }
 
