@@ -40,67 +40,50 @@ function renderMatchRadar(matches,teams,source){const root=$('matchRadar');root.
 async function loadMatchRadar(teams){const root=$('matchRadar');if(!root)return;const selected=(teams||[]).filter(t=>t.entity_name||t.entity_key);if(!selected.length){renderMatchRadar([],[], 'LIVE DATA');await loadPredictionCenter([]);return}const refresh=root.querySelector('button');if(refresh){refresh.disabled=true;refresh.textContent='در حال دریافت...'}try{const {data,error}=await sb.auth.getSession();if(error)throw error;const accessToken=data?.session?.access_token;if(!accessToken)throw new Error('نشست کاربر در دسترس نیست؛ دوباره وارد حساب شو.');const endpoint=String(url).replace(/\/+$/,'')+'/functions/v1/live-football?type=matches';const response=await fetch(endpoint,{method:'GET',headers:{apikey:key,Authorization:'Bearer '+accessToken,Accept:'application/json'},cache:'no-store'});const payload=await response.json().catch(()=>({}));if(!response.ok)throw new Error(payload?.error||payload?.message||`خطای سرویس (${response.status})`);if(!Array.isArray(payload?.matches))throw new Error('ساختار پاسخ سرویس مسابقات معتبر نیست.');const relevant=payload.matches.filter(m=>selected.some(team=>matchBelongsToTeam(m,team))).sort((a,b)=>new Date(a.utcDate||0)-new Date(b.utcDate||0));renderMatchRadar(relevant,teams,payload.source||'football-data.org');await loadPredictionCenter(relevant);}catch(e){root.className='radar-wrap';root.replaceChildren();const note=document.createElement('div');note.className='radar-note';note.textContent='دریافت اطلاعات واقعی مسابقات ناموفق بود: '+err(e);const refreshBtn=smallButton('تلاش دوباره',()=>loadMatchRadar(teams));refreshBtn.classList.add('radar-refresh');root.append(note,refreshBtn)}}
 
 async function loadPredictionCenter(matches){
- const root=$('predictionList');if(!root||!user)return;
- const {data:mine,error}=await sb.from('fan_predictions').select('match_id,match_data,home_goals,away_goals,points,settled_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
- if(error){root.textContent='بارگذاری پیش‌بینی‌ها ناموفق بود: '+err(error);return}
- const records=mine||[],saved=new Map(records.map(x=>[String(x.match_id),x]));
- const settled=records.filter(x=>x.settled_at);
- $('predictionCount').textContent=records.length.toLocaleString('fa-IR');
- $('predictionPoints').textContent=settled.reduce((n,x)=>n+Number(x.points||0),0).toLocaleString('fa-IR');
- root.replaceChildren();
- const heading=(title,sub)=>{const h=document.createElement('div');h.className='fan-section-head';const copy=document.createElement('div');const t=document.createElement('h3');t.textContent=title;const p=document.createElement('p');p.className='muted small';p.textContent=sub;copy.append(t,p);h.append(copy);root.append(h)};
- const empty=(message)=>{const e=document.createElement('div');e.className='fan-empty';e.textContent=message;root.append(e)};
- const upcoming=(matches||[]).filter(m=>m&&m.id!==undefined&&m.utcDate&&new Date(m.utcDate)>new Date()&&['SCHEDULED','TIMED'].includes(m.status)).slice(0,8);
- heading('مسابقات پیش‌رو','پیش‌بینی بازی‌های آینده تیم‌های کلکسیونت');
- if(!upcoming.length)empty('در حال حاضر مسابقه‌ی آینده‌ای از تیم‌های کلکسیونت در داده‌های سرویس پیدا نشد.');
- upcoming.forEach(match=>{
-  const id=String(match.id),old=saved.get(id),card=document.createElement('article');card.className='prediction-card';
-  const top=document.createElement('div');top.className='prediction-top';
-  const comp=document.createElement('span');comp.textContent=competitionLabel(match?.competition?.name);
-  const kickoff=document.createElement('span');kickoff.textContent=new Date(match.utcDate).toLocaleString('fa-IR',{dateStyle:'short',timeStyle:'short'});top.append(comp,kickoff);
-  const teams=document.createElement('div');teams.className='prediction-teams';
-  const home=document.createElement('div');home.className='prediction-team';home.textContent=teamLabel(match.homeTeam);
-  const vs=document.createElement('span');vs.className='prediction-vs';vs.textContent='VS';
-  const away=document.createElement('div');away.className='prediction-team';away.textContent=teamLabel(match.awayTeam);teams.append(home,vs,away);card.append(top,teams);
-  if(old){const result=document.createElement('div');result.className='prediction-saved';result.textContent=old.settled_at?'پاداش نهایی: '+Number(old.points||0).toLocaleString('fa-IR')+' اعتبار و XP':'پیش‌بینی ثبت‌شده · در انتظار شروع';const score=document.createElement('strong');score.textContent=old.home_goals+' - '+old.away_goals;result.append(score);card.append(result)}
-  else{
-   const inputs=document.createElement('div');inputs.className='prediction-inputs';
-   const h=document.createElement('input');h.type='number';h.min='0';h.max='20';h.step='1';h.inputMode='numeric';h.placeholder='۰';h.setAttribute('aria-label','گل میزبان');
-   const dash=document.createElement('span');dash.textContent=':';
-   const awayInput=document.createElement('input');awayInput.type='number';awayInput.min='0';awayInput.max='20';awayInput.step='1';awayInput.inputMode='numeric';awayInput.placeholder='۰';awayInput.setAttribute('aria-label','گل میهمان');inputs.append(h,dash,awayInput);
-   const save=smallButton('ثبت پیش‌بینی',async()=>{
-    const hg=Number(h.value),ag=Number(awayInput.value);
-    if(h.value===''||awayInput.value===''||!Number.isInteger(hg)||!Number.isInteger(ag)||hg<0||ag<0||hg>20||ag>20){say('برای هر دو تیم تعداد گل معتبر بین صفر تا ۲۰ وارد کن.','error');return}
-    busy(save,true);const {error}=await sb.rpc('submit_fan_prediction',{p_match_id:id,p_match:match,p_home_goals:hg,p_away_goals:ag});busy(save,false);
-    if(error){say('ثبت پیش‌بینی ناموفق: '+err(error),'error');return}
-    await activityAdd('ثبت پیش‌بینی مسابقه '+teamLabel(match.homeTeam)+' و '+teamLabel(match.awayTeam));
-    await Promise.all([loadPredictionCenter(matches),loadActivity(),loadAchievements()]);say('پیش‌بینی ثبت شد؛ تا شروع مسابقه قابل تغییر نیست.','ok');
-   });card.append(inputs,save);
-  }
-  root.append(card);
- });
- const now=Date.now();
- const history=records.filter(row=>{
-  const match=row.match_data||{},kickoff=Date.parse(match.utcDate||'');
-  return !!row.settled_at||(Number.isFinite(kickoff)&&kickoff<=now);
- }).slice(0,20);
- heading('تاریخچه پیش‌بینی‌ها','آخرین پیش‌بینی‌ها، وضعیت تسویه و پاداش واقعی هر مسابقه');
- if(!history.length)empty('هنوز پیش‌بینی پایان‌یافته‌ای در تاریخچه‌ات ثبت نشده است.');
- history.forEach(row=>{
+ const root=$('predictionList'),preview=$('predictionOverview');if(!user)return;
+ const {data:mine,error}=await sb.from('fan_predictions').select('match_id,match_data,home_goals,away_goals,actual_home_goals,actual_away_goals,points,settled_at,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(100);
+ if(error){if(root)root.textContent='بارگذاری تاریخچه پیش‌بینی‌ها ناموفق بود: '+err(error);if(preview)preview.textContent='خطا در دریافت تاریخچه پیش‌بینی‌ها';return}
+ const records=mine||[],settled=records.filter(x=>x.settled_at),totalPoints=settled.reduce((n,x)=>n+Number(x.points||0),0);
+ if($('predictionCount'))$('predictionCount').textContent=records.length.toLocaleString('fa-IR');
+ if($('predictionPoints'))$('predictionPoints').textContent=totalPoints.toLocaleString('fa-IR');
+ const makeCard=row=>{
   const match=row.match_data||{},home=match.homeTeam?.name||'میزبان',away=match.awayTeam?.name||'میهمان';
   const card=document.createElement('article');card.className='prediction-card prediction-history-card';
   const top=document.createElement('div');top.className='prediction-top';
-  const comp=document.createElement('span');comp.textContent=competitionLabel(match.competition?.name);
+  const comp=document.createElement('span');comp.textContent=competitionLabel(match.competition?.name||match.competition?.code);
   const date=document.createElement('span');date.textContent=match.utcDate?new Date(match.utcDate).toLocaleDateString('fa-IR'):'تاریخ نامشخص';top.append(comp,date);
   const teams=document.createElement('div');teams.className='prediction-teams';
-  const homeName=document.createElement('div');homeName.className='prediction-team';homeName.textContent=home;
+  const h=document.createElement('div');h.className='prediction-team';h.textContent=home;
   const vs=document.createElement('span');vs.className='prediction-vs';vs.textContent='VS';
-  const awayName=document.createElement('div');awayName.className='prediction-team';awayName.textContent=away;teams.append(homeName,vs,awayName);
+  const aw=document.createElement('div');aw.className='prediction-team';aw.textContent=away;teams.append(h,vs,aw);
   const result=document.createElement('div');result.className='prediction-saved';
-  result.textContent=row.settled_at?'تسویه شد · '+Number(row.points||0).toLocaleString('fa-IR')+' اعتبار و XP':'در انتظار تأیید نتیجه رسمی';
-  const score=document.createElement('strong');score.textContent=Number(row.home_goals)+' - '+Number(row.away_goals);result.append(score);
-  card.append(top,teams,result);root.append(card);
- });
+  const predicted=document.createElement('strong');predicted.textContent='پیش‌بینی تو: '+Number(row.home_goals)+' - '+Number(row.away_goals);result.append(predicted);
+  const status=document.createElement('small');status.className='prediction-result-line';
+  if(row.settled_at){
+   const actual=row.actual_home_goals!==null&&row.actual_away_goals!==null?'نتیجه نهایی: '+row.actual_home_goals+' - '+row.actual_away_goals+' · ':'';
+   status.textContent=actual+'تسویه شد · '+Number(row.points||0).toLocaleString('fa-IR')+' اعتبار و XP';
+  }else{
+   const kickoff=Date.parse(match.utcDate||'');
+   status.textContent=Number.isFinite(kickoff)&&kickoff>Date.now()?'ثبت‌شده · منتظر شروع مسابقه':'در انتظار نتیجه رسمی و تسویه';
+  }
+  result.append(status);card.append(top,teams,result);return card;
+ };
+ if(root){
+  root.replaceChildren();
+  if(!records.length){const emptyCard=document.createElement('div');emptyCard.className='fan-empty';emptyCard.textContent='هنوز پیش‌بینی‌ای ثبت نکرده‌ای. برای ثبت، فقط از صفحه اصلی سایت اقدام کن.';root.append(emptyCard)}
+  records.forEach(row=>root.append(makeCard(row)));
+ }
+ if(preview){
+  preview.replaceChildren();
+  const head=document.createElement('div');head.className='prediction-overview-head';
+  const title=document.createElement('div');const kicker=document.createElement('span');kicker.className='hub-kicker';kicker.textContent='MY PREDICTION RECORD';
+  const h=document.createElement('h3');h.textContent='گزارش پیش‌بینی‌های من';
+  const p=document.createElement('p');p.className='muted small';p.textContent=records.length.toLocaleString('fa-IR')+' پیش‌بینی · '+totalPoints.toLocaleString('fa-IR')+' اعتبار و XP دریافت‌شده';
+  title.append(kicker,h,p);head.append(title);
+  const link=document.createElement('a');link.className='btn secondary';link.href='#predictionsSection';link.textContent='مشاهده همه نتایج ←';head.append(link);preview.append(head);
+  if(!records.length){const emptyCard=document.createElement('div');emptyCard.className='hub-empty';emptyCard.textContent='هنوز پیش‌بینی ثبت‌شده‌ای نداری؛ ثبت پیش‌بینی فقط در صفحه اصلی سایت انجام می‌شود.';preview.append(emptyCard)}
+  records.slice(0,3).forEach(row=>preview.append(makeCard(row)));
+ }
 }
 async function loadFanLeagues(){
  const root=$('leagueList');if(!root||!user)return;
