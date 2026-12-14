@@ -185,9 +185,63 @@ function apiPlayer(p: any) {
   const position = raw === "G" ? "Goalkeeper" : raw === "D" ? "Defender" : raw === "M" ? "Midfielder" : raw === "F" ? "Forward" : "";
   return { id: p?.player?.id ?? null, name: p?.player?.name || "بازیکن", shirtNumber: p?.player?.number ?? null, position, grid: p?.player?.grid || null };
 }
+const HIGHLIGHTLY_LEAGUES: Record<string, string> = { PL: "Premier League", PD: "La Liga", BL1: "Bundesliga", SA: "Serie A", FL1: "Ligue 1", CL: "UEFA Champions League" };
+function highlightlyPlayer(p: any, row: number, col: number) {
+  const raw = String(p?.position || "").toLowerCase();
+  const position = raw.includes("goal") ? "Goalkeeper" : raw.includes("def") ? "Defender" : raw.includes("mid") ? "Midfielder" : raw.includes("for") ? "Forward" : "";
+  return { id: p?.id ?? null, name: p?.name || "بازیکن", shirtNumber: p?.number ?? null, position, grid: String(row) + ":" + String(col) };
+}
+async function enrichFromHighlightly(match: any, competitionCode: string, apiKey: string) {
+  const leagueName = HIGHLIGHTLY_LEAGUES[competitionCode], kickoff = Date.parse(match?.utcDate || "");
+  if (!leagueName || !Number.isFinite(kickoff)) return { ...match, lineupStatus: "unsupported_competition" };
+  const params = new URLSearchParams({ date: new Date(kickoff).toISOString().slice(0, 10), leagueName, limit: "100" });
+  const fixturesResponse = await fetch("https://soccer.highlightly.net/matches?" + params.toString(), { headers: { "x-rapidapi-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000) });
+  const fixturesPayload = await fixturesResponse.json().catch(() => ({}));
+  if (fixturesResponse.status === 429) return { ...match, lineupStatus: "rate_limited" };
+  if (!fixturesResponse.ok) return { ...match, lineupStatus: "provider_error" };
+  const fixtures = Array.isArray(fixturesPayload?.data) ? fixturesPayload.data : [];
+  const homeName = match?.homeTeam?.name || "", awayName = match?.awayTeam?.name || "";
+  const ranked = fixtures.map((item: any) => {
+    const h = lineupNameScore(homeName, item?.homeTeam?.name), a = lineupNameScore(awayName, item?.awayTeam?.name);
+    const rh = lineupNameScore(homeName, item?.awayTeam?.name), ra = lineupNameScore(awayName, item?.homeTeam?.name);
+    const direct = (h + a) / 2, reverse = (rh + ra) / 2, orientation = direct >= reverse ? "direct" : "reverse";
+    return { item, score: Math.max(direct, reverse), minSide: orientation === "direct" ? Math.min(h, a) : Math.min(rh, ra), orientation, distance: Math.abs(Date.parse(item?.date || "") - kickoff) };
+  }).filter((x: any) => x.score >= 0.72 && x.minSide >= 0.60 && x.distance <= 18 * 60 * 60 * 1000).sort((a: any, b: any) => b.score - a.score || a.distance - b.distance);
+  const chosen = ranked[0];
+  if (!chosen?.item?.id) return { ...match, lineupStatus: "fixture_not_matched" };
+  const lineupResponse = await fetch("https://soccer.highlightly.net/lineups/" + encodeURIComponent(String(chosen.item.id)), { headers: { "x-rapidapi-key": apiKey, "Accept": "application/json" }, signal: AbortSignal.timeout(12000) });
+  if (lineupResponse.status === 429) return { ...match, lineupStatus: "rate_limited" };
+  if (lineupResponse.status === 404) return { ...match, lineupStatus: "not_published" };
+  if (!lineupResponse.ok) return { ...match, lineupStatus: "provider_error" };
+  const payload = await lineupResponse.json().catch(() => ({}));
+  const mapTeam = (record: any, base: any) => {
+    const rows = Array.isArray(record?.initialLineup) ? record.initialLineup : [];
+    const lineup = rows.flatMap((row: any, rowIndex: number) => (Array.isArray(row) ? row : []).map((p: any, colIndex: number) => highlightlyPlayer(p, rowIndex, colIndex)));
+    const bench = (Array.isArray(record?.substitutes) ? record.substitutes : []).map((p: any) => ({ id: p?.id ?? null, name: p?.name || "بازیکن", shirtNumber: p?.number ?? null, position: String(p?.position || "") }));
+    return { ...base, crest: record?.logo || base?.crest, formation: record?.formation || null, coach: record?.coach || null, lineup, bench };
+  };
+  const direct = chosen.orientation === "direct";
+  const enrichedHome = mapTeam(direct ? payload?.homeTeam : payload?.awayTeam, match.homeTeam || {});
+  const enrichedAway = mapTeam(direct ? payload?.awayTeam : payload?.homeTeam, match.awayTeam || {});
+  if (!enrichedHome.lineup.length || !enrichedAway.lineup.length) return { ...match, lineupStatus: "not_published" };
+  return { ...match, homeTeam: enrichedHome, awayTeam: enrichedAway, lineupStatus: "available", lineupSource: "Highlightly", lineupFixtureId: chosen.item.id, lineupFetchedAt: new Date().toISOString() };
+}
 async function enrichMatchLineups(match: any, competitionCode: string) {
+  const highlightlyKey = Deno.env.get("HIGHLIGHTLY_API_KEY");
+  let highlightlyStatus: string | null = null;
+  if (highlightlyKey) {
+    try {
+      const highlighted = await enrichFromHighlightly(match, competitionCode, highlightlyKey);
+      if (highlighted.lineupStatus === "available") return highlighted;
+      highlightlyStatus = highlighted.lineupStatus || null;
+      console.info("Highlightly lineup lookup", JSON.stringify({ competitionCode, home: match?.homeTeam?.name, away: match?.awayTeam?.name, status: highlightlyStatus }));
+    } catch (error) {
+      highlightlyStatus = "provider_error";
+      console.warn("Highlightly lineup lookup failed", error instanceof Error ? error.message : "unknown");
+    }
+  }
   const apiKey = Deno.env.get("API_FOOTBALL_KEY");
-  if (!apiKey) return { ...match, lineupStatus: "not_configured" };
+  if (!apiKey) return { ...match, lineupStatus: highlightlyStatus || "not_configured" };
   const league = API_FOOTBALL_LEAGUES[competitionCode];
   const kickoff = Date.parse(match?.utcDate || "");
   if (!league || !Number.isFinite(kickoff)) return { ...match, lineupStatus: "unsupported_competition" };
@@ -313,7 +367,7 @@ if (type === "team-form") {
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               const matchCompetitions = requestedCompetition ? competition : [...allowedCompetitions].join(",");
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 const cacheKey = type === "matches" ? `matches:${matchCompetitions}`
                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     : type === "standings" ? `standings:${competition}`
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v6:${competition}:${matchId}`
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        : type === "match" ? `match-v7:${competition}:${matchId}`
       : type === "teams" ? `teams:${competition}`
       : type === "h2h" ? `h2h-v5:${teamId}:${opponentId}` : `team-form:${teamId}:${limit}`;
 
