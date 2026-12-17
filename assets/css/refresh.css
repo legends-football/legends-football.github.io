@@ -117,3 +117,25 @@ input:focus,select:focus,textarea:focus{border-color:rgba(124,230,223,.6)!import
 /* Prediction settlement feedback: distinguish pending, rewarded and settled-no-reward states. */
 .lf-prediction-saved .lf-prediction-reward{flex-basis:100%;font-size:11px;line-height:1.8;color:var(--muted)}
 .lf-prediction-saved.is-settled .lf-prediction-reward{color:#a9ef70}
+
+
+/* FULL-SITE FAN SKINS: shared palette across major layout, archive, match center and interactive surfaces. */
+html[data-fan-skin="skin_cyan"],body[data-fan-skin="skin_cyan"]{--gold:#63e8ff;--gold2:#c9f8ff;--blue:#63e8ff;--green:#87f4e3;--accent:#63e8ff;--accent-rgb:99,232,255;--panel:#0d2230;--panel2:#123040;--bg2:#071824;--line:rgba(99,232,255,.19)}
+html[data-fan-skin="skin_violet"],body[data-fan-skin="skin_violet"]{--gold:#bd91ff;--gold2:#e5d5ff;--blue:#a991ff;--green:#c0a3ff;--accent:#bd91ff;--accent-rgb:189,145,255;--panel:#1b1530;--panel2:#271c40;--bg2:#110d20;--line:rgba(189,145,255,.2)}
+html[data-fan-skin="skin_crimson"],body[data-fan-skin="skin_crimson"]{--gold:#ff7888;--gold2:#ffd0d5;--blue:#ff9aa7;--green:#ffb1a3;--accent:#ff7888;--accent-rgb:255,120,136;--panel:#28131c;--panel2:#351923;--bg2:#150910;--line:rgba(255,120,136,.2)}
+html[data-fan-skin="skin_stadium"],body[data-fan-skin="skin_stadium"]{--gold:#8de0a0;--gold2:#d5ffe0;--blue:#9ee7bb;--green:#78e6a1;--accent:#8de0a0;--accent-rgb:141,224,160;--panel:#10271e;--panel2:#183528;--bg2:#08170f;--line:rgba(141,224,160,.2)}
+html[data-fan-skin] body{background-image:radial-gradient(ellipse at 82% -6%,rgba(var(--accent-rgb),.14),transparent 38%),radial-gradient(ellipse at 2% 38%,rgba(var(--accent-rgb),.07),transparent 30%),linear-gradient(180deg,var(--bg2),var(--bg));}
+html[data-fan-skin] .topbar{background:rgba(6,11,18,.88);border-color:color-mix(in srgb,var(--accent) 25%,var(--line))}
+html[data-fan-skin] .btn.primary{background:linear-gradient(135deg,var(--gold2),var(--gold));color:#10131a;box-shadow:0 7px 25px rgba(var(--accent-rgb),.15)}
+html[data-fan-skin] .btn:hover,html[data-fan-skin] .iconbtn:hover,html[data-fan-skin] .club-card:hover,html[data-fan-skin] .legend-card:hover,html[data-fan-skin] .competition-card:hover{border-color:color-mix(in srgb,var(--accent) 65%,transparent);box-shadow:0 14px 38px rgba(var(--accent-rgb),.12)}
+html[data-fan-skin] .hero:after,html[data-fan-skin] .section-head:after,html[data-fan-skin] .section-heading:after{background:linear-gradient(90deg,var(--accent),transparent)}
+html[data-fan-skin] .hero-glow,html[data-fan-skin] .club-card:before,html[data-fan-skin] .feature-main:after{background-color:rgba(var(--accent-rgb),.1)}
+html[data-fan-skin] .stat-card,html[data-fan-skin] .club-card,html[data-fan-skin] .legend-card,html[data-fan-skin] .competition-card,html[data-fan-skin] .feature-card,html[data-fan-skin] .timeline-card,html[data-fan-skin] .trophy-club-card,html[data-fan-skin] .lf-match-card,html[data-fan-skin] .lf-comp-card,html[data-fan-skin] .lf-standings-card,html[data-fan-skin] .lp-fav-card{border-color:color-mix(in srgb,var(--accent) 17%,var(--line));background-color:color-mix(in srgb,var(--panel) 90%,var(--accent) 4%)}
+html[data-fan-skin] .ticker,html[data-fan-skin] .search-strip,html[data-fan-skin] .compare-panel,html[data-fan-skin] .lf-table-wrap{border-color:color-mix(in srgb,var(--accent) 22%,var(--line));background-color:color-mix(in srgb,var(--bg2) 88%,var(--accent) 5%)}
+html[data-fan-skin] .club-card:before,html[data-fan-skin] .trophy-club-card:before{background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 65%,transparent),transparent 42%,rgba(255,255,255,.08),color-mix(in srgb,var(--accent) 25%,transparent))}
+html[data-fan-skin] .lf-standings-table th{background:var(--panel2);color:var(--gold)}
+html[data-fan-skin] .lf-standings-table tr:nth-child(-n+4) td:first-child{color:var(--green)}
+html[data-fan-skin] .lp-fav-add,html[data-fan-skin] .lp-fav-actions button,html[data-fan-skin] .trophy-card-action{color:var(--gold)}
+html[data-fan-skin] .lf-day-chip.active,html[data-fan-skin] .lf-filter-chip.active{border-color:var(--accent);background:rgba(var(--accent-rgb),.12);color:var(--gold)}
+html[data-fan-skin] :focus-visible{outline-color:var(--accent)!important}
+@media(prefers-reduced-motion:reduce){html[data-fan-skin] *,html[data-fan-skin] *:before,html[data-fan-skin] *:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
