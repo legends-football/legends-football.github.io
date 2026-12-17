@@ -168,3 +168,14 @@ if (accountPredictionSource.includes("rpc('submit_fan_prediction'")) throw new E
 if (!accountPredictionSource.includes('actual_home_goals,actual_away_goals') || !accountPredictionSource.includes('predictionOverview')) throw new Error('Account prediction results/history preview is missing');
 const predictionScoreMigration = readFileSync(resolve(root, 'supabase/migrations/20261214182000_prediction_official_scores.sql'), 'utf8');
 for (const token of ['actual_home_goals', 'actual_away_goals', 'settled_at = now()']) { if (!predictionScoreMigration.includes(token)) throw new Error('Official prediction score storage is missing: ' + token); }
+
+
+const rollingMatchRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+for (const token of ['const isResultStillVisible=m=>', 'day>=shiftDay(-2)', 'Array.from({length:7},(_,i)=>{const date=new Date(todayUtc.getTime()+(i-2)*86400000)', 'if(!userSelectedDay)selectedDay=todayKey()']) {
+  if (!rollingMatchRuntime.includes(token)) throw new Error('Rolling two-day match window or centered date strip missing: ' + token);
+}
+const fullSkinCss = readFileSync(resolve(root, 'assets/css/refresh.css'), 'utf8');
+for (const token of ['html[data-fan-skin="skin_violet"]', '--panel:#1b1530', 'html[data-fan-skin] body', 'html[data-fan-skin] .lf-standings-table th', 'html[data-fan-skin] .club-card']) {
+  if (!fullSkinCss.includes(token)) throw new Error('Full-site fan skin palette missing: ' + token);
+}
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('live-runtime.js?v=27') || !readFileSync(resolve(root, 'index.html'), 'utf8').includes('refresh.css?v=2')) throw new Error('Final release cache versions are stale');
