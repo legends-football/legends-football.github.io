@@ -114,11 +114,11 @@ for (const token of ['user_roles', 'club_dossier_overrides', 'validSources', 'fu
   if (!adminJs.includes(token)) throw new Error('Admin control room is missing required workflow: ' + token);
 }
 
-const sevenDayRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
-if (!sevenDayRuntime.includes('const RESULT_VISIBLE_MS=7*24*60*60*1000') || !sevenDayRuntime.includes('data-day') || !sevenDayRuntime.includes("selectedDay==='upcoming'")) {
-  throw new Error('Matchday must keep a rolling seven-day results window and date navigation');
+const rollingMatchRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+if (!rollingMatchRuntime.includes('const isResultStillVisible=m=>') || !rollingMatchRuntime.includes('return day>=shiftDay(-2)') || !rollingMatchRuntime.includes('data-day') || !rollingMatchRuntime.includes("selectedDay==='upcoming'")) {
+  throw new Error('Matchday must retain today and the previous two Tehran calendar days, keep future fixtures, and support date navigation');
 }
-if (!sevenDayRuntime.includes('saturdayOffset=(weekday+1)%7')) throw new Error('Matchday day strip must start on Saturday');
+if (!rollingMatchRuntime.includes('saturdayOffset=(weekday+1)%7')) throw new Error('Matchday day strip must start on Saturday');
 const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
 if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000') || !sevenDayFunction.includes('const pastUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('const futureUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('Promise.all([')) {
   throw new Error('Live football provider must fetch the seven-day history and future schedule in separate API-safe windows');
