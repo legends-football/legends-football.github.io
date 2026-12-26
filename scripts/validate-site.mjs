@@ -129,7 +129,7 @@ if (!clubAppSource.includes('wikiHonours.map') || !clubAppSource.includes("cache
 const siteFeatures = readFileSync(resolve(root, 'assets/js/site-features.js'), 'utf8');
 for (const token of ['fetchWikiArchiveArticle', 'loadWikipediaForModal', "loadWikipediaForModal('player'", "loadWikipediaForModal('event'", 'CC BY-SA 4.0']) {
   if (!siteFeatures.includes(token)) throw new Error('Wikipedia enrichment missing from legends/timeline: ' + token);
-if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !sevenDayRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
+if (!siteFeatures.includes("querySelectorAll('h2,h3,h4,p')") || !liveRuntime.includes('renderDayStrip();load(true)')) throw new Error('Wikipedia section extraction or initial matchday date strip is missing');
 }
 const siteIndex = readFileSync(resolve(root, 'index.html'), 'utf8');
 const featureLoader = readFileSync(resolve(root, 'assets/js/feature-loader.js'), 'utf8');
