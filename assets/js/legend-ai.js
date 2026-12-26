@@ -5,7 +5,7 @@
   const $=id=>document.getElementById(id);
   const fab=$('legendAiFab'),panel=$('legendAiPanel'),close=$('legendAiClose'),form=$('legendAiForm'),input=$('legendAiInput'),messagesEl=$('legendAiMessages'),status=$('legendAiStatus'),remaining=$('legendAiRemaining');
   if(!fab||!panel||!form||!input||!messagesEl)return;
-  let history=[],busy=false;
+  let history=[],busy=false,quotaBlocked=false;
   function getVisitorId(){
     try{
       let id=localStorage.getItem('legends-legend-ai-visitor-v1');
@@ -25,7 +25,7 @@
     const body=document.createElement('div');body.className='legend-ai-bubble-text';body.textContent=text;
     row.append(label,body);messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight;return row;
   }
-  function setBusy(value){busy=value;form.querySelector('button[type="submit"]').disabled=value;input.disabled=value;status.textContent=value?'در حال فکر کردن…':'آماده پاسخ‌گویی';}
+  function setBusy(value){busy=value;form.querySelector('button[type="submit"]').disabled=value||quotaBlocked;input.disabled=value||quotaBlocked;status.textContent=value?'در حال فکر کردن…':quotaBlocked?'سهمیه امروز تمام شده':'آماده پاسخ‌گویی';}
   form.addEventListener('submit',async e=>{
     e.preventDefault();if(busy)return;
     const text=input.value.trim();if(!text)return;
@@ -37,9 +37,9 @@
       const data=await response.json().catch(()=>({}));
       loading.querySelector('.legend-ai-bubble-text').textContent=data.answer||data.message||'پاسخی دریافت نشد.';
       if(response.ok&&data.answer){history.push({role:'assistant',content:data.answer});if(Number.isFinite(data.remaining))remaining.textContent='سهمیه باقی‌مانده امروز: '+data.remaining+' از ۱۰';}
-      else if(data.error==='user_limit'||data.error==='global_limit'){input.disabled=true;form.querySelector('button[type="submit"]').disabled=true;}
+      else if(data.error==='user_limit'||data.error==='global_limit'){quotaBlocked=true;input.disabled=true;form.querySelector('button[type="submit"]').disabled=true;}
     }catch(_){loading.querySelector('.legend-ai-bubble-text').textContent='ارتباط با Legend AI برقرار نشد. اینترنت را بررسی کن و دوباره تلاش کن.';}
-    finally{setBusy(false);if(input.disabled){form.querySelector('button[type="submit"]').disabled=true;}messagesEl.scrollTop=messagesEl.scrollHeight;}
+    finally{setBusy(false);messagesEl.scrollTop=messagesEl.scrollHeight;}
   });
   addBubble('assistant','سلام! من Legend AI هستم. درباره فوتبال یا موضوعات عمومی سؤال بپرس. اگر اطلاعات لحظه‌ای را نداشته باشم، صادقانه می‌گویم.');
 })();
