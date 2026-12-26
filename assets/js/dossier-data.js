@@ -2619,8 +2619,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "لیگ قهرمانان",
       "سایر جام‌های اروپایی"
     ],
-    "updatedAt": "2026-10-22",
-    "dataStatus": "major men’s first-team domestic honours and seasons verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Real Sociedad",
       "رئال سوسیداد",
@@ -2654,6 +2654,34 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "History — Real Sociedad",
         "url": "https://www.realsociedad.eus/en/club/history",
         "description": "صفحه رسمی باشگاه با فصل‌های قهرمانی Copa del Rey، لالیگا و سوپرجام اسپانیا."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "تأسیس در سن‌سباستین",
+        "text": "رئال سوسیداد در ۱۹۰۹ در سن‌سباستین شکل گرفت و عنوان Real در ۱۹۱۰ به هویت باشگاه افزوده شد."
+      },
+      {
+        "heading": "دو قهرمانی تاریخی",
+        "text": "سوسیداد در فصل‌های ۱۹۸۰/۸۱ و ۱۹۸۱/۸۲ دو بار پیاپی قهرمان لیگ اسپانیا شد. قهرمانی کوپا دل‌ری در ۱۹۸۷ و ۲۰۲۰ نیز از افتخارات مهم آن است."
+      }
+    ],
+    "stadiumInfo": "آنوتا که اکنون با نام رئاله آرنا شناخته می‌شود، در ۱۹۹۳ افتتاح شد و پس از بازسازی سکوهای نزدیک‌تری به زمین دارد.",
+    "notableManagers": [
+      "آلبرتو اورماچه‌آ",
+      "جان توشاک",
+      "فیلیپ مونتانیه",
+      "ایمانول آلگواسیل"
+    ],
+    "rivalries": [
+      "اتلتیک بیلبائو — دربی باسک"
+    ],
+    "badgeHistory": "نشان سوسیداد شامل توپ فوتبال، پرچم آبی و سفید سن‌سباستین و تاج سلطنتی است.",
+    "records": "دو قهرمانی پیاپی لالیگا در ۱۹۸۱ و ۱۹۸۲؛ سه قهرمانی کوپا دل‌ری؛ قهرمانی کوپا دل‌ری ۲۰۲۰.",
+    "historySources": [
+      {
+        "title": "Real Sociedad — Official History",
+        "url": "https://www.realsociedad.eus/en/club/history"
       }
     ]
   },
@@ -2850,8 +2878,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "لیگ قهرمانان",
       "سایر جام‌های اروپایی"
     ],
-    "updatedAt": "2026-10-22",
-    "dataStatus": "major men's first-team European honours verified from UEFA",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Villarreal",
       "ویارئال",
@@ -2880,6 +2908,35 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "Club facts: Villarreal — UEFA",
         "url": "https://www.uefa.com/uefaeuropaleague/news/0246-0e98de2ea26a-c25a5a3a3aa8-1000--club-facts-villarreal/",
         "description": "فهرست رسمی یک قهرمانی لیگ اروپا در ۲۰۲۱ و دو جام اینترتوتو در ۲۰۰۳ و ۲۰۰۴."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "تأسیس در شهر ویارئال",
+        "text": "ویارئال در ۱۹۲۳ در شهر ویارئال در استان کاستِیون تأسیس شد. باشگاه برای دهه‌ها در دسته‌های پایین‌تر فوتبال اسپانیا فعالیت کرد و به‌تدریج به سطح اول رسید."
+      },
+      {
+        "heading": "زیردریایی زرد در اروپا",
+        "text": "ویارئال در اوایل دهه ۲۰۰۰ به لالیگا و رقابت‌های اروپایی رسید. نیمه‌نهایی لیگ قهرمانان در ۲۰۰۶ و ۲۰۲۲ و قهرمانی لیگ اروپا در ۲۰۲۱ مهم‌ترین دستاوردهای بین‌المللی باشگاه‌اند."
+      }
+    ],
+    "stadiumInfo": "ال مادریگال از ۱۹۲۳ خانه ویارئال بود و پس از بازسازی گسترده با نام لاسرامیکا شناخته شد.",
+    "notableManagers": [
+      "مانوئل پلگرینی",
+      "مارسلینو",
+      "اونای امری",
+      "کی‌که ستین"
+    ],
+    "rivalries": [
+      "والنسیا — رقابت منطقه‌ای",
+      "لوانته — رقابت منطقه‌ای"
+    ],
+    "badgeHistory": "نشان ویارئال شامل تاج سلطنتی، حروف اختصاری CVF و رنگ زرد شاخص باشگاه است.",
+    "records": "قهرمانی لیگ اروپا در ۲۰۲۱؛ نیمه‌نهایی لیگ قهرمانان در ۲۰۰۶ و ۲۰۲۲؛ قهرمانی سوپرجام اروپا در ۲۰۲۱.",
+    "historySources": [
+      {
+        "title": "Villarreal CF — Official Club",
+        "url": "https://villarrealcf.es/en/"
       }
     ]
   },
@@ -2920,8 +2977,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "لیگ قهرمانان",
       "سایر جام‌های اروپایی"
     ],
-    "updatedAt": "2026-10-22",
-    "dataStatus": "major men’s first-team league and Copa del Rey seasons verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Real Betis",
       "رئال بتیس",
@@ -2957,6 +3014,34 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "Our Club — Real Betis",
         "url": "https://en.realbetisbalompie.es/club/el-betis",
         "description": "منبع رسمی برای تعداد عناوین بزرگ تیم مردان."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "شکل‌گیری رئال بتیس",
+        "text": "ریشه رئال بتیس به باشگاه‌های فوتبال سویا در اوایل قرن بیستم بازمی‌گردد. ادغام Betis Football Club و Sevilla Balompié در ۱۹۱۴ به شکل‌گیری ساختار امروزی کمک کرد."
+      },
+      {
+        "heading": "قهرمانی لیگ و جام‌های حذفی",
+        "text": "بتیس در ۱۹۳۴/۳۵ قهرمان لیگ اسپانیا شد. قهرمانی‌های کوپا دل‌ری در ۱۹۷۷، ۲۰۰۵ و ۲۰۲۲ نیز از نقاط برجسته تاریخ باشگاه‌اند."
+      }
+    ],
+    "stadiumInfo": "بنیتو ویامارین از ۱۹۲۹ خانه بتیس است و در منطقه هلیوپولیس سویا قرار دارد.",
+    "notableManagers": [
+      "رافائل ایرائوندو",
+      "لورنسو سرا فرر",
+      "مانوئل پلگرینی",
+      "پپه مل"
+    ],
+    "rivalries": [
+      "سویا — دربی سویا"
+    ],
+    "badgeHistory": "نشان بتیس از مثلث سبز و سفید و تاج سلطنتی تشکیل شده است.",
+    "records": "قهرمانی لالیگا در ۱۹۳۴/۳۵؛ سه قهرمانی کوپا دل‌ری؛ قهرمانی کوپا دل‌ری ۲۰۲۲.",
+    "historySources": [
+      {
+        "title": "Real Betis — Official Club History",
+        "url": "https://www.realbetisbalompie.es/club/historia"
       }
     ]
   },
@@ -5695,8 +5780,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "لیگ قهرمانان",
       "سایر جام‌های اروپایی"
     ],
-    "updatedAt": "2026-10-22",
-    "dataStatus": "major men's first-team Copa del Rey seasons verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Espanyol",
       "اسپانیول",
@@ -5726,6 +5811,34 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "RCD Espanyol — History",
         "url": "https://www.rcdespanyol.com/en/history",
         "description": "تاریخ رسمی باشگاه و قهرمانی‌های Copa de España در ۱۹۲۹، ۱۹۴۰، ۲۰۰۰ و ۲۰۰۶."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "تأسیس در بارسلونا",
+        "text": "اسپانیول در ۱۹۰۰ به دست دانشجویان دانشگاه بارسلونا تأسیس شد و از قدیمی‌ترین باشگاه‌های کاتالونیاست."
+      },
+      {
+        "heading": "جام‌ها و اروپا",
+        "text": "اسپانیول چهار بار قهرمان کوپا دل‌ری شده و در سال‌های ۱۹۸۸ و ۲۰۰۷ به فینال جام یوفا/لیگ اروپا رسیده است."
+      }
+    ],
+    "stadiumInfo": "اسپانیول از ۲۰۰۹ در ورزشگاه RCDE در کورنیا-ال پرات بازی می‌کند؛ پیش از آن مونتجوئیک و ساریا از خانه‌های تاریخی باشگاه بودند.",
+    "notableManagers": [
+      "خاویر کلمنته",
+      "مائوریسیو پوچتینو",
+      "ارنستو والورده",
+      "ویسنته مورنو"
+    ],
+    "rivalries": [
+      "بارسلونا — دربی بارسلونا"
+    ],
+    "badgeHistory": "نشان اسپانیول از سپر آبی و سفید و تاج سلطنتی تشکیل شده است.",
+    "records": "چهار قهرمانی کوپا دل‌ری؛ دو حضور در فینال جام یوفا/لیگ اروپا در ۱۹۸۸ و ۲۰۰۷.",
+    "historySources": [
+      {
+        "title": "RCD Espanyol — Official Club",
+        "url": "https://www.rcdespanyol.com/"
       }
     ]
   },
@@ -6322,8 +6435,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "اسطوره‌ها",
       "رکوردها"
     ],
-    "updatedAt": "2026-12-05",
-    "dataStatus": "major first-team honours and second-division titles verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Deportivo Alavés",
       "آلاوس",
@@ -6354,6 +6467,35 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "Historia y palmarés — Deportivo Alavés",
         "url": "https://deportivoalaves.com/club/historia-y-palmares",
         "description": "آرشیو رسمی باشگاه؛ چهار قهرمانی دسته دوم و حضور در فینال جام یوفا در ۲۰۰۱ و فینال Copa del Rey در ۲۰۱۷."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "ریشه‌های باشگاه در ویتوریا",
+        "text": "دپورتیوو آلاوس در ۱۹۲۱ در ویتوریا-گاستیس تأسیس شد و نماینده استان آلاوا در فوتبال اسپانیاست."
+      },
+      {
+        "heading": "فینال جام یوفا ۲۰۰۱",
+        "text": "آلاوس در فصل ۲۰۰۰/۰۱ به فینال جام یوفا رسید. فینال برابر لیورپول با نتیجه ۵–۴ پس از وقت اضافه پایان یافت و یکی از به‌یادماندنی‌ترین فصل‌های باشگاه شد."
+      }
+    ],
+    "stadiumInfo": "مندیسوروتسا از ۱۹۲۴ خانه آلاوس است و از ورزشگاه‌های قدیمی فوتبال اسپانیاست.",
+    "notableManagers": [
+      "مانه",
+      "خوزه ماری بکر",
+      "مائوریسیو پلگرینو",
+      "لوئیس گارسیا پلازا"
+    ],
+    "rivalries": [
+      "اتلتیک بیلبائو — رقابت باسکی",
+      "اوساسونا — رقابت منطقه‌ای"
+    ],
+    "badgeHistory": "نشان آلاوس از رنگ‌های آبی و سفید و نمادهای شهر و استان آلاوا بهره می‌گیرد؛ لقب باشگاه El Glorioso است.",
+    "records": "فینالیست جام یوفا در ۲۰۰۱؛ فینالیست کوپا دل‌ری در ۲۰۱۷.",
+    "historySources": [
+      {
+        "title": "Deportivo Alavés — Official Club",
+        "url": "https://www.deportivoalaves.com/"
       }
     ]
   },
@@ -6544,8 +6686,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "اسطوره‌ها",
       "رکوردها"
     ],
-    "updatedAt": "2026-12-05",
-    "dataStatus": "major men's first-team European honour verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "Málaga CF",
       "مالاگا",
@@ -6577,6 +6719,35 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "The Intertoto comes of age — Málaga CF",
         "url": "https://www.malagacf.com/en/news/the-intertoto-comes-of-age",
         "description": "گزارش رسمی نخستین جام اروپایی تاریخ مالاگا."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "پیشینه فوتبال مالاگا",
+        "text": "ریشه فوتبال سازمان‌یافته شهر مالاگا به باشگاه‌های پیشین مانند CD Malacitano و CD Málaga بازمی‌گردد. Málaga CF با ساختار کنونی در ۱۹۹۴ شکل گرفت؛ باید تاریخ این باشگاه را از تاریخ باشگاه‌های پیشین شهر جدا کرد."
+      },
+      {
+        "heading": "دوران اروپایی",
+        "text": "مالاگا در فصل ۲۰۱۲/۱۳ تا یک‌چهارم نهایی لیگ قهرمانان پیش رفت و برابر دورتموند حذف شد؛ این مهم‌ترین دستاورد اروپایی باشگاه مدرن است."
+      }
+    ],
+    "stadiumInfo": "لا روسالدا از ۱۹۴۱ ورزشگاه اصلی فوتبال شهر مالاگا بوده و میزبان مسابقات جام جهانی ۱۹۸۲ نیز بوده است.",
+    "notableManagers": [
+      "خواکین پئیرó",
+      "مانوئل پلگرینی",
+      "برند شوستر",
+      "میچل"
+    ],
+    "rivalries": [
+      "گرانادا — رقابت منطقه‌ای اندلس",
+      "سویا — رقابت اندلسی"
+    ],
+    "badgeHistory": "نشان Málaga CF از رنگ‌های آبی و سفید شهر و نمادهای دریایی و سپر شهری الهام می‌گیرد.",
+    "records": "حضور در یک‌چهارم نهایی لیگ قهرمانان اروپا در ۲۰۱۲/۱۳؛ قهرمانی جام اینترتوتو در ۲۰۰۲ به‌عنوان CD Málaga.",
+    "historySources": [
+      {
+        "title": "Málaga CF — Official Club",
+        "url": "https://www.malagacf.com/"
       }
     ]
   },
@@ -6667,8 +6838,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "اسطوره‌ها",
       "رکوردها"
     ],
-    "updatedAt": "2026-12-05",
-    "dataStatus": "major men's first-team European honour verified from official club history",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "RC Celta de Vigo",
       "سلتاویگو",
@@ -6695,6 +6866,34 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "Club history — Celta",
         "url": "https://rccelta.es/en/club/historia/",
         "description": "تاریخ رسمی باشگاه و قهرمانی جام اینترتوتو در سال ۲۰۰۰."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "ادغام دو باشگاه شهر ویگو",
+        "text": "سلتاویگو در ۱۹۲۳ از ادغام دو باشگاه اصلی شهر ویگو، Real Vigo Sporting و Fortuna de Vigo، شکل گرفت."
+      },
+      {
+        "heading": "ماجراجویی اروپایی",
+        "text": "سلتا در دهه ۱۹۹۰ و اوایل دهه ۲۰۰۰ به تیمی شناخته‌شده در اسپانیا تبدیل شد. رسیدن به نیمه‌نهایی لیگ اروپا در فصل ۲۰۱۶/۱۷ از دستاوردهای مهم تاریخ باشگاه است."
+      }
+    ],
+    "stadiumInfo": "بالایدوس از ۱۹۲۸ خانه سلتاویگو است و در شهر ویگو در منطقه گالیسیا قرار دارد.",
+    "notableManagers": [
+      "ویکتور فرناندز",
+      "رافائل بنیتس",
+      "ادواردو بریتزو",
+      "کلودیو خیرالدس"
+    ],
+    "rivalries": [
+      "دپورتیوو لاکرونیا — دربی گالیسیا"
+    ],
+    "badgeHistory": "نشان سلتاویگو شامل سپر آبی آسمانی و صلیب سرخ سنت جیمز است.",
+    "records": "نیمه‌نهایی لیگ اروپا در ۲۰۱۶/۱۷؛ حضور در رقابت‌های اروپایی در دوره طلایی اواخر دهه ۱۹۹۰.",
+    "historySources": [
+      {
+        "title": "RC Celta — Official Club",
+        "url": "https://rccelta.es/"
       }
     ]
   },
@@ -6735,8 +6934,8 @@ window.LEGENDS_DOSSIER_DATA = [
       "اسطوره‌ها",
       "رکوردها"
     ],
-    "updatedAt": "2026-12-05",
-    "dataStatus": "Core first-team domestic honours populated; detailed season-by-season breakdown and secondary/ regional trophies still require source audit.",
+    "updatedAt": "2026-12-27",
+    "dataStatus": "historical-editorial-expanded",
     "searchAliases": [
       "RC Deportivo La Coruña",
       "دپورتیوو لاکرونیا",
@@ -6784,6 +6983,34 @@ window.LEGENDS_DOSSIER_DATA = [
         "title": "Competition honours cross-check",
         "url": "https://www.worldfootball.net/",
         "description": "Primary national league and cup totals cross-checked against historical competition records; secondary and regional competitions are not included in this compact count."
+      }
+    ],
+    "historySections": [
+      {
+        "heading": "تولد باشگاه در لاکرونیا",
+        "text": "ریشه دپورتیوو لاکرونیا به ۱۹۰۶ بازمی‌گردد. باشگاه نماینده شهر لاکرونیا و منطقه گالیسیا بوده و در دهه‌های مختلف میان دسته اول و دوم اسپانیا جابه‌جا شده است."
+      },
+      {
+        "heading": "سوپر دپور و قهرمانی تاریخی",
+        "text": "دپورتیوو در فصل ۱۹۹۹/۲۰۰۰ قهرمان لالیگا شد و دو قهرمانی کوپا دل‌ری در ۱۹۹۵ و ۲۰۰۲ به دست آورد. پیروزی ۴–۰ برابر میلان در ۲۰۰۴ و صعود به نیمه‌نهایی لیگ قهرمانان از شب‌های تاریخی باشگاه است."
+      }
+    ],
+    "stadiumInfo": "ریازور از ۱۹۴۴ ورزشگاه خانگی دپورتیوو است و در ساحل شهر لاکرونیا قرار دارد؛ این ورزشگاه میزبان جام جهانی ۱۹۸۲ بود.",
+    "notableManagers": [
+      "آرسنیو ایگلسیاس",
+      "خاویر ایرورتا",
+      "میگل آنخل لوتینا",
+      "فرناندو وازکز"
+    ],
+    "rivalries": [
+      "سلتاویگو — دربی گالیسیا"
+    ],
+    "badgeHistory": "نشان دپورتیوو شامل کمربند مورب آبی و سفید و تاج سلطنتی است.",
+    "records": "قهرمانی لالیگا در ۱۹۹۹/۲۰۰۰؛ دو قهرمانی کوپا دل‌ری؛ صعود تاریخی برابر میلان در لیگ قهرمانان ۲۰۰۴.",
+    "historySources": [
+      {
+        "title": "RC Deportivo — Official Club",
+        "url": "https://www.rcdeportivo.es/"
       }
     ]
   },
