@@ -174,7 +174,7 @@ function lineupNameKey(value: unknown): string {
     .replace(/\s+/g, " ").trim();
 }
 async function readArchivedLineup(matchId: unknown) {
-  if (!cacheConfigured() || !/^\\d+$/.test(String(matchId ?? ""))) return null;
+  if (!cacheConfigured() || !/^\d+$/.test(String(matchId ?? ""))) return null;
   try {
     const endpoint = new URL(`${SUPABASE_URL}/rest/v1/football_lineup_archive`);
     endpoint.searchParams.set("select", "home_team,away_team,lineup_source,provider_match_id,archived_at");
@@ -187,7 +187,7 @@ async function readArchivedLineup(matchId: unknown) {
   } catch (error) { console.warn("Lineup archive read error:", error); return null; }
 }
 async function persistArchivedLineup(match: any, competitionCode: string) {
-  if (!cacheConfigured() || !/^\\d+$/.test(String(match?.id ?? "")) || !Array.isArray(match?.homeTeam?.lineup) || !match.homeTeam.lineup.length || !Array.isArray(match?.awayTeam?.lineup) || !match.awayTeam.lineup.length) return match;
+  if (!cacheConfigured() || !/^\d+$/.test(String(match?.id ?? "")) || !Array.isArray(match?.homeTeam?.lineup) || !match.homeTeam.lineup.length || !Array.isArray(match?.awayTeam?.lineup) || !match.awayTeam.lineup.length) return match;
   try {
     const response = await fetch(`${SUPABASE_URL}/rest/v1/football_lineup_archive?on_conflict=match_id`, {
       method: "POST", headers: { apikey: SERVICE_ROLE_KEY, Authorization: `Bearer ${SERVICE_ROLE_KEY}`, "Content-Type": "application/json", Prefer: "resolution=merge-duplicates,return=minimal" },
