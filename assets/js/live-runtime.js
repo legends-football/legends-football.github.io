@@ -209,7 +209,7 @@
   const day=tehranDayKey(date);
   return day>=shiftDay(-2);
  };
- const statusLabel=m=>{const s=m.status||'';if(s==='PENALTY_SHOOTOUT')return 'ضربات پنالتی';if(s==='SUSPENDED')return 'مسابقه متوقف شده';if(s==='PAUSED')return 'وقفه در مسابقه';if(s==='EXTRA_TIME')return 'وقت اضافه'+(m.minute!=null?' · دقیقه '+fa(m.minute):'');if(['IN_PLAY','LIVE']){}if(liveStates.includes(s))return 'زنده'+(m.minute!=null?' · دقیقه '+fa(m.minute):'');if(['FINISHED','AWARDED'].includes(s))return 'پایان بازی';if(s==='POSTPONED')return 'به تعویق افتاده';if(s==='CANCELLED')return 'لغو شده';return m.utcDate?new Date(m.utcDate).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'برنامه‌ریزی‌شده'};
+ const statusLabel=m=>{const s=m.status||'';if(s==='PENALTY_SHOOTOUT')return 'ضربات پنالتی';if(s==='SUSPENDED')return 'مسابقه متوقف شده';if(s==='PAUSED')return 'وقفه در مسابقه';if(s==='EXTRA_TIME')return 'وقت اضافه'+(m.minute!=null?' · دقیقه '+fa(m.minute):'');if(liveStates.includes(s))return 'زنده'+(m.minute!=null?' · دقیقه '+fa(m.minute):'');if(['FINISHED','AWARDED'].includes(s))return 'پایان بازی';if(s==='POSTPONED')return 'به تعویق افتاده';if(s==='CANCELLED')return 'لغو شده';return m.utcDate?new Date(m.utcDate).toLocaleTimeString('fa-IR',{hour:'2-digit',minute:'2-digit'}):'برنامه‌ریزی‌شده'};
 
  function playerGroup(player){const p=String(player?.position||'').toLowerCase();if(/goalkeeper|keeper/.test(p))return'gk';if(/back|defen|defence|defense/.test(p))return'def';if(/forward|striker|wing|attack/.test(p))return'fwd';return'mid'}
  function renderPitchTeam(team,side){
