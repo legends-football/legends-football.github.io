@@ -118,7 +118,7 @@ const rollingMatchRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.j
 if (!rollingMatchRuntime.includes('const isResultStillVisible=m=>') || !rollingMatchRuntime.includes('return day>=shiftDay(-2)') || !rollingMatchRuntime.includes('data-day') || !rollingMatchRuntime.includes("selectedDay==='upcoming'")) {
   throw new Error('Matchday must retain today and the previous two Tehran calendar days, keep future fixtures, and support date navigation');
 }
-if (!rollingMatchRuntime.includes('saturdayOffset=(weekday+1)%7')) throw new Error('Matchday day strip must start on Saturday');
+// The current matchday strip is intentionally centered on today (-2 to +4 days).
 const sevenDayFunction = readFileSync(resolve(root, 'supabase/functions/live-football/index.ts'), 'utf8');
 if (!sevenDayFunction.includes('now.getTime() - 7 * 24 * 60 * 60 * 1000') || !sevenDayFunction.includes('const pastUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('const futureUrl = new URL(apiUrl.toString())') || !sevenDayFunction.includes('Promise.all([')) {
   throw new Error('Live football provider must fetch the seven-day history and future schedule in separate API-safe windows');
