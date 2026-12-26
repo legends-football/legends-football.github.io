@@ -1,0 +1,47 @@
+/* LEGENDS PRO — archive editorial and dark-surface consistency */
+:root{color-scheme:dark}
+body.light{
+  color-scheme:dark;
+  --bg:#070b12;--bg2:#0b1320;--panel:#101c2c;--panel2:#142338;
+  --line:rgba(191,211,235,.12);--text:#f5f7fb;--muted:#9baabe;
+  --gold:#e8c477;--gold2:#f7e5b1;--shadow:0 24px 70px #0006;
+  background:radial-gradient(ellipse at 75% -5%,#173553 0,transparent 36%),radial-gradient(ellipse at 0 30%,#102034 0,transparent 28%),var(--bg)!important;
+  color:var(--text)!important
+}
+body.light .topbar{background:rgba(5,12,21,.94)!important;border-bottom-color:rgba(124,230,223,.13)!important}
+body.light .feature-card,body.light .live-panel,body.light .panel,body.light .club-card,
+body.light .trophy-card,body.light .data-audit-card,body.light .spotlight-panel{
+  color:var(--text);background:linear-gradient(145deg,rgba(17,34,52,.96),rgba(9,20,33,.98));border-color:rgba(164,193,215,.18)
+}
+body.light .section-sub,body.light .muted,body.light .club-country{color:#aab9ca}
+body.light input,body.light select,body.light textarea{background:#0d1b2b!important;color:#eef4fb!important;border-color:rgba(164,193,215,.2)!important}
+.feature-grid.lf-editorial-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.lf-editorial-card{--club-accent:#7ce6df;--club-secondary:#e8c477;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;gap:22px;min-height:370px;width:100%;padding:24px;text-align:right;color:#f5f8fc;border:1px solid color-mix(in srgb,var(--club-accent) 32%,rgba(164,193,215,.18));border-radius:26px;overflow:hidden;cursor:pointer;background:radial-gradient(circle at 85% 12%,color-mix(in srgb,var(--club-accent) 24%,transparent),transparent 36%),linear-gradient(145deg,#14283c,#091522 78%);box-shadow:0 20px 50px #0004;transition:transform .25s ease,border-color .25s ease,box-shadow .25s ease}
+.lf-editorial-card:before{content:"";position:absolute;z-index:-1;width:250px;height:250px;border:1px solid color-mix(in srgb,var(--club-accent) 22%,transparent);border-radius:50%;inset:auto auto -125px -85px;box-shadow:0 0 0 24px color-mix(in srgb,var(--club-accent) 5%,transparent),0 0 0 52px color-mix(in srgb,var(--club-accent) 3%,transparent)}
+.lf-editorial-card:hover,.lf-editorial-card:focus-visible{transform:translateY(-6px);border-color:var(--club-accent);box-shadow:0 24px 58px #0007,0 0 28px color-mix(in srgb,var(--club-accent) 12%,transparent)}
+.lf-editorial-card:focus-visible{outline:2px solid var(--club-accent);outline-offset:4px}
+.lf-editorial-top,.lf-editorial-bottom{position:relative;z-index:1}
+.lf-editorial-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.lf-editorial-mark{font:800 10px "Barlow Condensed",sans-serif;letter-spacing:2px;color:var(--club-accent);border:1px solid color-mix(in srgb,var(--club-accent) 38%,transparent);border-radius:999px;padding:8px 11px;background:#06111d99}
+.lf-editorial-crest{width:112px;height:112px;object-fit:contain;filter:drop-shadow(0 14px 20px #0009)}
+.lf-editorial-name{font-size:clamp(23px,2.1vw,30px);font-weight:900;line-height:1.35;margin:5px 0 8px}
+.lf-editorial-tagline{font:700 10px "Barlow Condensed",sans-serif;letter-spacing:2px;color:var(--club-secondary)}
+.lf-editorial-description{font-size:12px;line-height:2;color:#b8c7d7;margin:0;max-width:560px}
+.lf-editorial-identity{font-size:11px;line-height:1.9;color:#91a5b9;margin:8px 0 0}
+.lf-editorial-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.lf-editorial-metric{padding:10px 8px;border:1px solid #ffffff16;border-radius:13px;background:#06111d75}
+.lf-editorial-metric b{display:block;color:var(--club-secondary);font:800 23px "Barlow Condensed",Vazirmatn,sans-serif}
+.lf-editorial-metric span{display:block;color:#aab9c9;font-size:9px;margin-top:2px}
+.lf-editorial-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:14px;border-top:1px solid #ffffff18}
+.lf-editorial-status{font-size:10px;color:#a9bdcc;line-height:1.7}
+.lf-editorial-action{display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:linear-gradient(135deg,var(--club-accent),color-mix(in srgb,var(--club-accent) 60%,#a9b5ff));color:#06121b;font-size:11px;font-weight:900;white-space:nowrap}
+.lf-dossier-status{display:inline-flex;align-items:center;gap:6px;margin-top:8px;padding:4px 9px;border:1px solid rgba(124,230,223,.2);border-radius:999px;background:rgba(124,230,223,.07);color:#a9e9e4;font-size:9px;line-height:1.6}
+.lf-dossier-status:before{content:"";width:6px;height:6px;border-radius:50%;background:#79dfbd;box-shadow:0 0 9px #79dfbd88}
+.lf-dossier-status.partial{color:#f0d69b;border-color:#e8c47735;background:#e8c4770c}
+.lf-dossier-status.partial:before{background:#e8c477;box-shadow:0 0 9px #e8c47788}
+.lf-dossier-status.basic{color:#b3c0cf;border-color:#aab9c933;background:#aab9c90a}
+.lf-dossier-status.basic:before{background:#8c9aaa;box-shadow:none}
+#leagueCoverageStatus.lf-coverage-note{font-size:11px;line-height:1.8;color:#aab9c9;margin-top:8px}
+@media(max-width:900px){.feature-grid.lf-editorial-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.lf-editorial-card{min-height:350px}}
+@media(max-width:620px){.feature-grid.lf-editorial-grid{grid-template-columns:1fr;gap:13px}.lf-editorial-card{min-height:0;padding:19px;border-radius:21px}.lf-editorial-crest{width:88px;height:88px}.lf-editorial-name{font-size:25px}.lf-editorial-metrics{gap:6px}.lf-editorial-metric{padding:8px 6px}.lf-editorial-metric b{font-size:20px}.lf-editorial-bottom{align-items:flex-start;flex-direction:column}.lf-editorial-action{width:100%;justify-content:center}}
+@media(prefers-reduced-motion:reduce){.lf-editorial-card{transition:none}.lf-editorial-card:hover{transform:none}}
