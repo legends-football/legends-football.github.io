@@ -99,7 +99,7 @@
           email, password,
           options: {
             data: displayName ? {display_name: displayName} : {},
-            emailRedirectTo: window.location.origin + '/account/'
+            emailRedirectTo: window.location.origin + '/account/?email_confirmed=1'
           }
         });
         if (error) throw error;
