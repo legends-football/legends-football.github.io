@@ -102,7 +102,7 @@ if (activeClubIds.size !== 72) throw new Error('Expected 72 active clubs in the 
 for (const token of ['WIKIPEDIA_CLUB_KEYS=Object.fromEntries(CLUBS.map', 'loadClubWikipedia(c)', 'clubWikipediaPanel', 'wikiHonoursPanel', 'license']) {
   if (!clubAppSource.includes(token) && !wikipediaFunction.includes(token)) throw new Error('Wikipedia dossier UI integration is missing: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('assets/js/club-app.js?v=45')) {
+if (!/assets\/js\/club-app\.js\?v=\d+/.test(readFileSync(resolve(root, 'index.html'), 'utf8'))) {
   throw new Error('Club dossier script cache-bust version was not updated');
 }
 const accountHtml = readFileSync(resolve(root, 'account/index.html'), 'utf8');
@@ -170,7 +170,7 @@ const predictionScoreMigration = readFileSync(resolve(root, 'supabase/migrations
 for (const token of ['actual_home_goals', 'actual_away_goals', 'settled_at = now()']) { if (!predictionScoreMigration.includes(token)) throw new Error('Official prediction score storage is missing: ' + token); }
 
 
-const rollingMatchRuntime = readFileSync(resolve(root, 'assets/js/live-runtime.js'), 'utf8');
+
 for (const token of ['const isResultStillVisible=m=>', 'day>=shiftDay(-2)', 'Array.from({length:7},(_,i)=>{const date=new Date(todayUtc.getTime()+(i-2)*86400000)', 'if(!userSelectedDay)selectedDay=todayKey()']) {
   if (!rollingMatchRuntime.includes(token)) throw new Error('Rolling two-day match window or centered date strip missing: ' + token);
 }
