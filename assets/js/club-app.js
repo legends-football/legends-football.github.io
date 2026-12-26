@@ -108,7 +108,7 @@ function ensureDossierData(){
  if(dossierDataPromise)return dossierDataPromise;
  dossierDataPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
-  script.src='assets/js/dossier-data.js?v=30';
+  script.src='assets/js/dossier-data.js?v=31';
   script.async=true;
   script.onload=()=>{if(Array.isArray(window.LEGENDS_DOSSIER_DATA)){window.dispatchEvent(new CustomEvent('legends:dossier-data-ready'));resolve(window.LEGENDS_DOSSIER_DATA)}else{dossierDataPromise=null;reject(new Error('داده‌های پرونده دریافت نشد'))}};
   script.onerror=()=>{dossierDataPromise=null;reject(new Error('بارگذاری آرشیو پرونده‌ها ناموفق بود'))};
