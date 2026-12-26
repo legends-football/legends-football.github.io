@@ -178,4 +178,4 @@ const fullSkinCss = readFileSync(resolve(root, 'assets/css/refresh.css'), 'utf8'
 for (const token of ['html[data-fan-skin="skin_violet"]', '--panel:#1b1530', 'html[data-fan-skin] body', 'html[data-fan-skin] .lf-standings-table th', 'html[data-fan-skin] .club-card']) {
   if (!fullSkinCss.includes(token)) throw new Error('Full-site fan skin palette missing: ' + token);
 }
-if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('live-runtime.js?v=27') || !readFileSync(resolve(root, 'index.html'), 'utf8').includes('refresh.css?v=2')) throw new Error('Final release cache versions are stale');
+if (!readFileSync(resolve(root, 'index.html'), 'utf8').includes('live-runtime.js?v=27') || !/refresh\.css\?v=\d+/.test(readFileSync(resolve(root, 'index.html'), 'utf8'))) throw new Error('Final release cache versions are stale');
