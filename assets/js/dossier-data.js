@@ -1071,7 +1071,7 @@ window.LEGENDS_DOSSIER_DATA = [
     "country": "England",
     "league": "Premier League",
     "founded": 1878,
-    "stadium": "گودیسون پارک",
+    "stadium": "Hill Dickinson Stadium",
     "shortCode": "EVE",
     "clubDescription": "اورتون از باشگاه‌های بنیان‌گذار فوتبال لیگ انگلیس است. نه قهرمانی لیگ، پنج جام حذفی و جام برندگان جام اروپا در ۱۹۸۴–۸۵ از مهم‌ترین افتخارات تیم مردان این باشگاه‌اند.",
     "honours": {
@@ -1153,7 +1153,7 @@ window.LEGENDS_DOSSIER_DATA = [
         "text": "اورتون در ۱۸۸۴ مستأجر آنفیلد شد. اختلاف اجاره در ۱۸۹۲ باعث شد به گودیسون پارک برود و مالک آنفیلد باشگاه تازه‌ای تشکیل دهد که لیورپول نام گرفت. تیم قدرتمند دهه ۱۹۸۰ در ۱۹۸۴/۸۵ قهرمان لیگ و جام برندگان جام اروپا شد."
       }
     ],
-    "stadiumInfo": "گودیسون پارک در ۱۸۹۲ افتتاح شد و بیش از ۱۳۰ سال خانه اورتون بود. باشگاه برای دوره جدید به ورزشگاه هیل دیکنسون در اسکله‌های لیورپول منتقل شد.",
+    "stadiumInfo": "اورتون در ۲۰۲۵ پس از ۱۳۳ سال گودیسون پارک را ترک کرد و به Hill Dickinson Stadium در Bramley-Moore Dock در ساحل رود مرسی نقل مکان کرد. ورزشگاه جدید با ظرفیت ۵۲٬۷۶۹ نفر، خانه فعلی تیم مردان است؛ گودیسون پارک همچنان بخش مهمی از تاریخ باشگاه محسوب می‌شود.",
     "notableManagers": [
       "هری کاتریک",
       "هاوارد کندال",
@@ -1173,6 +1173,11 @@ window.LEGENDS_DOSSIER_DATA = [
       {
         "title": "Premier League — Everton origins",
         "url": "https://www.premierleague.com/en/news/4592046/what-is-the-history-behind-every-premier-league-clubs-name"
+      },
+      {
+        "title": "Premier League — Everton’s new stadium",
+        "url": "https://www.premierleague.com/en/news/4372526/whats-new-for-202526-premier-league-has-new-stadium",
+        "description": "تأیید ورزشگاه جدید، ظرفیت و پایان دوره گودیسون پارک."
       }
     ]
   },
@@ -5978,10 +5983,10 @@ window.LEGENDS_DOSSIER_DATA = [
     "nameFa": "ایپسویچ تاون",
     "country": "England",
     "league": "Premier League",
-    "founded": 1887,
+    "founded": 1878,
     "stadium": "Portman Road Stadium",
     "shortCode": "IPS",
-    "clubDescription": "ایپسویچ تاون در فصل ۱۹۶۱–۶۲ در نخستین حضور خود در سطح اول قهرمان لیگ انگلستان شد. قهرمانی FA Cup در ۱۹۷۸ و جام یوفا در ۱۹۸۱ نیز از افتخارات مهم تیم بابی رابسون‌اند.",
+    "clubDescription": "ایپسویچ تاون در ۱۸۷۸ به‌عنوان باشگاه آماتوری تأسیس شد، در ۱۹۳۶ حرفه‌ای شد و در ۱۹۳۸ به لیگ فوتبال پیوست. قهرمانی لیگ در ۱۹۶۱/۶۲، جام حذفی ۱۹۷۸ و جام یوفا ۱۹۸۱ از افتخارات مهم تیم‌اند.",
     "honours": {
       "league": 1,
       "cup": 1,
@@ -6087,6 +6092,11 @@ window.LEGENDS_DOSSIER_DATA = [
       {
         "title": "UEFA — Ipswich 1980/81",
         "url": "https://www.uefa.com/uefaeuropaleague/news/008a-0e6a0a02d996-129ab95150db-1000--1980-81-ipswich-thankful-for-thijssen/"
+      },
+      {
+        "title": "Ipswich Town — Official History",
+        "url": "https://www.itfc.co.uk/club/history/",
+        "description": "تأیید رسمی تأسیس در ۱۸۷۸، حرفه‌ای‌شدن در ۱۹۳۶ و ورود به لیگ در ۱۹۳۸."
       }
     ]
   },
