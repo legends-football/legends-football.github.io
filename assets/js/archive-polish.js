@@ -20,7 +20,7 @@
   const grid=document.querySelector('.feature-grid');if(!grid)return;
   const clubs=registry();
   if(!clubs.length)return;
-  const items=FEATURED.map(f=>({meta:f,club:clubs.find(c=>Number(c.id)===f.id),d:null})).filter(x=>x.club);
+  const items=FEATURED.map(f=>{const aliases=f.id===18?['FC Barcelona','Barcelona']:f.id===17?['Real Madrid CF','Real Madrid']:f.id===1?['Manchester City FC','Manchester City']:[f.en];let club=clubs.find(c=>Number(c.id)===f.id)||clubs.find(c=>aliases.includes(String(c.en||''))||String(c.fa||'')===f.fallback);if(!club&&f.id===18)club={id:18,en:'FC Barcelona',fa:'بارسلونا',league:'La Liga',year:1899,crest:'https://crests.football-data.org/81.png',c1:'#004d98',c2:'#a50044',description:'پرونده تاریخی بارسلونا؛ از ریشه‌های کاتالان تا نسل‌های لاماسیا و افتخارات اروپایی.'};return {meta:f,club,d:null};}).filter(x=>x.club);
   if(!items.length)return;
   grid.classList.add('lf-editorial-grid');
   grid.innerHTML=items.map(({meta,club})=>{
@@ -59,7 +59,7 @@
  function loadDossiers(){
   if(dossiers().length){renderFeatured();annotateClubCards();return Promise.resolve();}
   return new Promise(resolve=>{
-   const script=document.createElement('script');script.src='assets/js/dossier-data.js?v=34';script.async=true;
+   const script=document.createElement('script');script.src='assets/js/dossier-data.js?v=36';script.async=true;
    script.onload=()=>{renderFeatured();annotateClubCards();window.dispatchEvent(new CustomEvent('legends:dossier-data-ready'));resolve();};
    script.onerror=()=>{renderFeatured();annotateClubCards();resolve();};
    document.head.appendChild(script);
