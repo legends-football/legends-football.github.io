@@ -12,7 +12,7 @@
     if(!userId||welcomeForUser===userId)return;
     welcomeForUser=userId;
     messagesEl.innerHTML='';
-    addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\\n\\nسؤالت را بپرس تا شروع کنیم! ⚽');
+    addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\n\nسؤالت را بپرس تا شروع کنیم! ⚽');
   }
   async function getSession(){
     if(!client?.auth)return null;
@@ -22,7 +22,7 @@
   function addBubble(role,text){
     const row=document.createElement('div');row.className='legend-ai-bubble '+role;
     const label=document.createElement('small');label.textContent=role==='user'?'شما':'LEGEND AI';
-    const body=document.createElement('div');body.className='legend-ai-bubble-text';body.textContent=text;
+    const body=document.createElement('div');body.className='legend-ai-bubble-text';body.style.whiteSpace='pre-line';body.textContent=text;
     row.append(label,body);messagesEl.appendChild(row);messagesEl.scrollTop=messagesEl.scrollHeight;return row;
   }
   function requireLogin(){
