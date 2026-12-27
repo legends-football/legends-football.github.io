@@ -17,7 +17,8 @@ try{favorites=new Set(JSON.parse(localStorage.getItem('legends-favorites')||'[]'
 window.LEGENDS_GET_FAVORITES=()=>[...favorites];
 window.LEGENDS_TOGGLE_FAVORITE=id=>toggleFavorite(Number(id));
 function notifyLegendsFavorites(){window.dispatchEvent(new CustomEvent('legends-favorites-change',{detail:{ids:[...favorites]}}))}
-function clubByEn(name){return CLUBS.find(c=>c.en===name)||CLUBS[0]}
+const normalizeClubLookup=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/&/g,'and').replace(/[^a-z0-9\u0600-\u06ff]/g,'').replace(/^(?:footballclub|fc|cf|afc|club)+/,'').replace(/(?:footballclub|fc|cf|afc|club)+$/,'');
+function clubByEn(name){const key=normalizeClubLookup(name);return CLUBS.find(c=>[c.en,c.fa].some(value=>normalizeClubLookup(value)===key))||null}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function logo(c){return c.crest||c.fallback}
 function imgTag(c,cls='club-logo'){return `<img class="${cls}" src="${esc(logo(c))}" alt="${esc(c.en)} crest" loading="lazy" onerror="this.onerror=null;this.src='${c.fallback}'">`}
