@@ -36,7 +36,7 @@
       const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({action:'quota'})});
       const data=await response.json().catch(()=>({}));
       if(response.ok&&Number.isFinite(data.remaining)){
-        remaining.textContent='اعتبار سؤال‌های باقی‌مانده: '+data.remaining+' (اگر امروز استفاده نکنی، برای فردا می‌ماند؛ سقف ذخیره: ۲۰ سؤال)';
+        remaining.textContent='سؤال باقی‌مانده: '+data.remaining+' | روزانه ۱۰ سؤال جدید به سهمیه اضافه می‌شود؛ سؤال‌های استفاده‌نشده ذخیره می‌شوند (حداکثر موجودی: ۲۰ سؤال)';
         quotaBlocked=data.remaining<=0;
         input.disabled=quotaBlocked||busy;form.querySelector('button[type="submit"]').disabled=quotaBlocked||busy;
         status.textContent=quotaBlocked?'اعتبار سؤال‌ها تمام شده':'آماده پاسخ‌گویی';
@@ -74,7 +74,7 @@
       const response=await fetch(ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json','apikey':PUBLIC_KEY,'Authorization':'Bearer '+session.access_token},body:JSON.stringify({messages:history.slice(-8)})});
       const data=await response.json().catch(()=>({}));
       loading.querySelector('.legend-ai-bubble-text').textContent=data.answer||data.message||'پاسخی دریافت نشد.';
-      if(Number.isFinite(data.remaining))remaining.textContent='اعتبار سؤال‌های باقی‌مانده: '+data.remaining+' (اگر امروز استفاده نکنی، برای فردا می‌ماند؛ سقف ذخیره: ۲۰ سؤال)';
+      if(Number.isFinite(data.remaining))remaining.textContent='سؤال باقی‌مانده: '+data.remaining+' | روزانه ۱۰ سؤال جدید به سهمیه اضافه می‌شود؛ سؤال‌های استفاده‌نشده ذخیره می‌شوند (حداکثر موجودی: ۲۰ سؤال)';
       if(response.ok&&data.answer){history.push({role:'assistant',content:data.answer});}
       else if(data.error==='user_limit'||data.error==='global_limit'){quotaBlocked=true;}
       else if(data.error==='login_required'||data.error==='invalid_session'){requireLogin();}
