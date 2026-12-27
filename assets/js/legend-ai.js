@@ -12,7 +12,7 @@
     if(!userId||welcomeForUser===userId)return;
     welcomeForUser=userId;
     messagesEl.innerHTML='';
-    addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\n\nسؤالت را بپرس تا شروع کنیم! ⚽');
+    addBubble('assistant',['سلام! خوش اومدی ⚽','اینجا می‌تونی درباره سایت لجند و هر چیزی از دنیای فوتبال سؤال کنی.','از کجا شروع کنیم؟'].join(String.fromCharCode(10)));
   }
   async function getSession(){
     if(!client?.auth)return null;
