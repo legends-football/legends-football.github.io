@@ -20,7 +20,7 @@
   }
   function requireLogin(){
     history=[];messagesEl.innerHTML='';
-    addBubble('assistant','برای شروع گفت‌وگو با Legend AI، وارد حساب کاربری‌ات شو یا یک حساب رایگان بساز. بعد می‌توانی درباره آرشیو فوتبال، باشگاه‌ها و پرسش‌های عمومی سؤال کنی.');
+    addBubble('assistant','برای پرسیدن سؤال از Legend AI، وارد حساب کاربری‌ات شو یا یک حساب رایگان بساز. می‌توانی درباره سایت Legend Football، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ و دنیای فوتبال سؤال بپرسی.');
     const link=document.createElement('a');link.href='/account/?mode=signup';link.textContent='ثبت‌نام / ورود به حساب';link.className='legend-ai-login-link';messagesEl.appendChild(link);
     input.disabled=true;form.querySelector('button[type="submit"]').disabled=true;status.textContent='ورود به حساب لازم است';
   }
@@ -75,11 +75,11 @@
     finally{setBusy(false);messagesEl.scrollTop=messagesEl.scrollHeight;}
   });
   client?.auth?.onAuthStateChange((_event,session)=>{
-    if(session){history=[];messagesEl.innerHTML='';addBubble('assistant','حساب تو وصل شد. من Legend AI هستم؛ راهنمای آرشیو فوتبال و دستیار پرسش‌های عمومی. سؤال را واضح بپرس تا پاسخ دقیق‌تری بگیری.');refreshQuota(session);}
+    if(session){history=[];messagesEl.innerHTML='';addBubble('assistant','حساب تو وصل شد. من Legend AI هستم؛ درباره سایت Legend Football، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم؛ اگر مطمئن نباشم، صادقانه می‌گویم. ⚽');refreshQuota(session);}
     else requireLogin();
   });
   getSession().then(session=>{
     if(!session)requireLogin();
-    else addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\nمن راهنمای هوشمند Legend Football هستم. می‌توانم بخش‌های سایت، پرونده باشگاه‌ها، تاریخ فوتبال و موضوعات عمومی را توضیح بدهم. اطلاعات زنده یا خصوصی حساب را مستقیم نمی‌بینم و اگر مطمئن نباشم، روشن می‌گویم.\n\nاز کجا شروع کنیم؟');
+    else addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\n\nسؤالت را بپرس تا شروع کنیم! ⚽');
   });
 })();
