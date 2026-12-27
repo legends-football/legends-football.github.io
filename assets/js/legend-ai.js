@@ -75,7 +75,7 @@
     finally{setBusy(false);messagesEl.scrollTop=messagesEl.scrollHeight;}
   });
   client?.auth?.onAuthStateChange((_event,session)=>{
-    if(session){quotaBlocked=false;history=[];messagesEl.innerHTML='';addBubble('assistant','حساب تو وصل شد. من Legend AI هستم؛ راهنمای آرشیو فوتبال و دستیار پرسش‌های عمومی. سؤال را واضح بپرس تا پاسخ دقیق‌تری بگیری.');input.disabled=false;form.querySelector('button[type="submit"]').disabled=false;status.textContent='آماده پاسخ‌گویی';}
+    if(session){history=[];messagesEl.innerHTML='';addBubble('assistant','حساب تو وصل شد. من Legend AI هستم؛ راهنمای آرشیو فوتبال و دستیار پرسش‌های عمومی. سؤال را واضح بپرس تا پاسخ دقیق‌تری بگیری.');refreshQuota(session);}
     else requireLogin();
   });
   getSession().then(session=>{
