@@ -264,7 +264,7 @@ function loadClubWikipedia(c){
   return;
  }
  const directLinks=WIKIPEDIA_CLUB_LINKS[key]||{en:"https://en.wikipedia.org/w/index.php?search="+encodeURIComponent(c.en||c.fa),fa:"https://fa.wikipedia.org/w/index.php?search="+encodeURIComponent(c.fa||c.en)};
- const preferredLang=(key==="1"||key==="18")?"en":"fa";
+ const preferredLang="fa";
  panel.innerHTML='<div class="dossier-kicker">WIKIPEDIA LIVE REFERENCE</div><h3>روایت تاریخی باشگاه</h3><p class="wiki-loading">در حال دریافت مقالهٔ مرجع…</p><div class="wiki-attribution"><a href="'+esc(directLinks.en)+'" target="_blank" rel="noopener noreferrer">مقالهٔ مستقیم انگلیسی در ویکی‌پدیا ↗</a><a href="'+esc(directLinks.fa)+'" target="_blank" rel="noopener noreferrer">جست‌وجوی نام در ویکی‌پدیای فارسی ↗</a></div>';
  honoursPanel.innerHTML='<span>در حال بررسی بخش افتخارات ویکی‌پدیا…</span>';
  const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/club-wikipedia?club='+encodeURIComponent(key)+'&lang='+preferredLang;
