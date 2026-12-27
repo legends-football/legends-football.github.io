@@ -21,3 +21,26 @@
  .legend-ai-fab{position:fixed!important;left:12px!important;right:auto!important;bottom:14px!important;z-index:2147483000!important;display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
  .legend-ai-panel{z-index:2147483001!important}
 }
+
+/* Legend AI visual refresh */
+.legend-ai-fab{display:flex;align-items:center;gap:8px;padding:13px 20px;border:1px solid #65e9ff88;background:linear-gradient(125deg,#092f42 0%,#152344 55%,#33204c 100%);box-shadow:0 10px 32px #0009,0 0 22px #45d9ff18;letter-spacing:.2px;transition:transform .18s ease,box-shadow .18s ease}
+.legend-ai-fab:hover{transform:translateY(-2px);box-shadow:0 14px 38px #000b,0 0 28px #45d9ff30}
+.legend-ai-fab span{display:grid;place-items:center;width:22px;height:22px;margin:0;border-radius:50%;background:#78f7ff18;font-size:17px}
+.legend-ai-panel{border-color:#6cecff55;background:radial-gradient(ellipse at top right,#172d4a 0%,#081522 48%);box-shadow:0 24px 80px #000d,0 0 32px #54dfff16}
+.legend-ai-head{padding:16px;background:linear-gradient(120deg,#0d3547,#1a2345 70%,#322149)}
+.legend-ai-head strong{font-size:15px;letter-spacing:.2px}
+.legend-ai-head small{font-size:10px;color:#b8d5e4}
+.legend-ai-messages{padding:16px;gap:14px}
+.legend-ai-bubble{font-size:12.5px;border-radius:15px;box-shadow:0 4px 14px #0002}
+.legend-ai-bubble.assistant{background:linear-gradient(145deg,#132b3c,#15213a);border-color:#79eaff20}
+.legend-ai-bubble.user{background:linear-gradient(145deg,#183651,#1d2d49);border-color:#78f7ff45}
+.legend-ai-bubble small{letter-spacing:.35px}
+.legend-ai-tools{padding:4px 14px 12px}
+.legend-ai-tools small{font-size:10px;color:#b1ccdc}
+.legend-ai-status{font-size:10px;color:#8fb4c9}
+.legend-ai-form{padding:12px;border-top-color:#72eaff22;background:#07121d}
+.legend-ai-form input{border-color:#5c91ad45;background:#102538}
+.legend-ai-form input:focus{box-shadow:0 0 0 3px #78f7ff12;border-color:#78f7ff}
+.legend-ai-form button{background:linear-gradient(135deg,#78f7ff,#8cbcff);color:#082031;padding:0 17px}
+.legend-ai-login-link{background:linear-gradient(120deg,#12354a,#1d2a49);border-color:#78f7ff66}
+@media(prefers-reduced-motion:reduce){.legend-ai-fab{transition:none}}
