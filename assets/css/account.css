@@ -478,3 +478,7 @@ input:focus,textarea:focus,select:focus{border-color:#7ce6df88;box-shadow:0 0 0 
  .fan-id-wrap{margin:12px 0 16px}
 }
 @media(prefers-reduced-motion:reduce){.stat,.hub-shortcut,.sidebar .nav{transition:none}}
+
+
+/* پنل: یکدستی فاصله‌ها، دسترسی‌پذیری و نمایش بهتر کارت در موبایل */
+.content{display:flex;flex-direction:column;gap:4px}.content>.card,.content>.fan-section,.content>.hub-panel,.content>.fan-id-wrap{scroll-margin-top:110px}.nav{transition:background .18s ease,color .18s ease,border-color .18s ease}.nav:focus-visible,.btn:focus-visible{outline:2px solid var(--member-accent,var(--gold));outline-offset:3px}.fan-id-buttons{align-items:center}.fan-id-buttons .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px}.fan-id-buttons .btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.fan-id-wrap{overflow:hidden}.profile-club-results{overscroll-behavior:contain}.selected-club-preview{overflow-wrap:anywhere}@media(max-width:600px){.content{gap:0}.fan-id-buttons{display:grid;grid-template-columns:1fr;width:100%}.fan-id-buttons .btn{width:100%;min-height:44px}.fan-id-actions{gap:10px}.mobile-nav{scroll-snap-type:x proximity}.mobile-nav .nav{scroll-snap-align:start}.topbar .actions{flex-wrap:wrap}.topbar .actions .btn{min-height:38px}}
