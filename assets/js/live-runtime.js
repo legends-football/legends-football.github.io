@@ -71,11 +71,8 @@
     const panelLink = $('authPanelNav');
     if (panelLink) panelLink.hidden = !isIn;
   }
-  $('openAuth')?.addEventListener('click', async () => {
-    const {data, error} = await client.auth.getSession();
-    if (error) { openModal(); msg('بررسی وضعیت ورود ممکن نشد. اتصال اینترنت را بررسی کن.', 'error'); return; }
-    paintSession(data.session);
-    openModal();
+  $('openAuth')?.addEventListener('click', () => {
+    window.location.href = '/account/?mode=login';
   });
   $('authClose').addEventListener('click', closeModal);
   overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
@@ -289,8 +286,7 @@
   return '<form class="lf-prediction-form" data-predict-form="'+predictionEsc(id)+'"><div class="lf-prediction-form-title">پیش‌بینی نتیجه دقیق</div><div class="lf-prediction-score"><label><span>'+predictionEsc(home)+'</span><input name="homeGoals" type="number" min="0" max="20" inputmode="numeric" required aria-label="گل‌های '+predictionEsc(home)+'" value="1"></label><b>:</b><label><span>'+predictionEsc(away)+'</span><input name="awayGoals" type="number" min="0" max="20" inputmode="numeric" required aria-label="گل‌های '+predictionEsc(away)+'" value="1"></label></div><div class="lf-prediction-form-actions"><button class="lf-predict-submit" type="submit" '+(predictionBusy.has(id)?'disabled':'')+'>'+(predictionBusy.has(id)?'در حال ثبت…':'ثبت پیش‌بینی')+'</button><button class="lf-predict-cancel" type="button" data-predict-cancel="'+predictionEsc(id)+'">انصراف</button></div><p class="lf-prediction-message" data-predict-message="'+predictionEsc(id)+'" aria-live="polite"></p></form>';
  }
  function showPredictionSignup(){
-  const overlay=$('authOverlay');if(!overlay){location.href='/account/?mode=signup';return}
-  overlay.classList.add('open');document.body.style.overflow='hidden';$('authTabSignup')?.click();setTimeout(()=>$('authEmail')?.focus(),50);
+  window.location.href='/account/?mode=signup';
  }
  async function refreshMyPredictions(){
   const client=predictionClient();if(!client)return;
