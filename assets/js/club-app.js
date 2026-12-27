@@ -108,7 +108,7 @@ function ensureDossierData(){
  if(dossierDataPromise)return dossierDataPromise;
  dossierDataPromise=new Promise((resolve,reject)=>{
   const script=document.createElement('script');
-  script.src='assets/js/dossier-data.js?v=33';
+  script.src='assets/js/dossier-data.js?v=34';
   script.async=true;
   script.onload=()=>{if(Array.isArray(window.LEGENDS_DOSSIER_DATA)){window.dispatchEvent(new CustomEvent('legends:dossier-data-ready'));resolve(window.LEGENDS_DOSSIER_DATA)}else{dossierDataPromise=null;reject(new Error('داده‌های پرونده دریافت نشد'))}};
   script.onerror=()=>{dossierDataPromise=null;reject(new Error('بارگذاری آرشیو پرونده‌ها ناموفق بود'))};
@@ -261,7 +261,7 @@ function loadClubWikipedia(c){
  panel.innerHTML='<div class="dossier-kicker">WIKIPEDIA LIVE REFERENCE</div><h3>روایت تاریخی باشگاه</h3><p class="wiki-loading">در حال دریافت مقاله و بررسی زبان فارسی…</p>';
  honoursPanel.innerHTML='<span>در حال بررسی بخش افتخارات ویکی‌پدیا…</span>';
  const endpoint='https://mrkcarjkwmioljvdsbpl.supabase.co/functions/v1/club-wikipedia?club='+encodeURIComponent(key)+'&lang=fa';
- fetch(endpoint,{headers:{apikey:WIKIPEDIA_API_KEY,Authorization:'Bearer '+WIKIPEDIA_API_KEY,Accept:'application/json'},cache:'no-store'})
+ fetch(endpoint,{headers:{apikey:WIKIPEDIA_API_KEY,Authorization:'Bearer '+WIKIPEDIA_API_KEY,Accept:'application/json'},cache:'default'})
   .then(async response=>{if(!response.ok)throw new Error('دریافت مقاله ناموفق بود ('+response.status+')');return response.json()})
   .then(data=>{
    if(panel.dataset.clubId!==String(c.id))return;
