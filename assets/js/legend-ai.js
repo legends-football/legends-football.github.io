@@ -6,7 +6,14 @@
   const fab=$('legendAiFab'),panel=$('legendAiPanel'),close=$('legendAiClose'),form=$('legendAiForm'),input=$('legendAiInput'),messagesEl=$('legendAiMessages'),status=$('legendAiStatus'),remaining=$('legendAiRemaining');
   if(!fab||!panel||!form||!input||!messagesEl)return;
   const client=window.LEGENDS_SUPABASE_CLIENT;
-  let history=[],busy=false,quotaBlocked=false;
+  let history=[],busy=false,quotaBlocked=false,welcomeForUser=null;
+  function showWelcome(session){
+    const userId=session?.user?.id;
+    if(!userId||welcomeForUser===userId)return;
+    welcomeForUser=userId;
+    messagesEl.innerHTML='';
+    addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\\n\\nسؤالت را بپرس تا شروع کنیم! ⚽');
+  }
   async function getSession(){
     if(!client?.auth)return null;
     const {data,error}=await client.auth.getSession();
@@ -75,11 +82,11 @@
     finally{setBusy(false);messagesEl.scrollTop=messagesEl.scrollHeight;}
   });
   client?.auth?.onAuthStateChange((_event,session)=>{
-    if(session){history=[];messagesEl.innerHTML='';addBubble('assistant','حساب تو وصل شد. من Legend AI هستم؛ درباره سایت Legend Football، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم؛ اگر مطمئن نباشم، صادقانه می‌گویم. ⚽');refreshQuota(session);}
-    else requireLogin();
+    if(session){history=[];showWelcome(session);refreshQuota(session);}
+    else{welcomeForUser=null;requireLogin();}
   });
   getSession().then(session=>{
     if(!session)requireLogin();
-    else addBubble('assistant','سلام، خوش آمدی به Legend AI ✦\nمن دستیار هوشمند Legend Football هستم؛ درباره سایت Legend، باشگاه‌ها، اسطوره‌ها، رقابت‌ها، تاریخ فوتبال و دنیای فوتبال هر سؤالی داری بپرس. برای راهنمایی بخش‌های سایت هم آماده‌ام. اطلاعات زنده مسابقات یا اطلاعات خصوصی حساب‌ها را مستقیم نمی‌بینم و اگر درباره چیزی مطمئن نباشم، صادقانه می‌گویم.\n\nسؤالت را بپرس تا شروع کنیم! ⚽');
+    else showWelcome(session);
   });
 })();
