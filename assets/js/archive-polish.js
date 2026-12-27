@@ -59,7 +59,7 @@
  function loadDossiers(){
   if(dossiers().length){renderFeatured();annotateClubCards();return Promise.resolve();}
   return new Promise(resolve=>{
-   const script=document.createElement('script');script.src='assets/js/dossier-data.js?v=29';script.async=true;
+   const script=document.createElement('script');script.src='assets/js/dossier-data.js?v=34';script.async=true;
    script.onload=()=>{renderFeatured();annotateClubCards();window.dispatchEvent(new CustomEvent('legends:dossier-data-ready'));resolve();};
    script.onerror=()=>{renderFeatured();annotateClubCards();resolve();};
    document.head.appendChild(script);
