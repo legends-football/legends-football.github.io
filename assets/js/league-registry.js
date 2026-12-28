@@ -104,7 +104,8 @@
       const founded=payload.year??payload.founded;
       if(Number.isInteger(Number(founded)) && Number(founded)>1800 && Number(founded)<=new Date().getFullYear()) club.year=Number(founded);
       const honours=CLUB_HONOURS[club.id]||{league:0,cup:0,leagueCup:0,ucl:0,europe:0,auditStatus:'not-audited',era:'دوران‌های ماندگار در انتظار ممیزی',legends:'اطلاعات در انتظار ممیزی',identity:'اطلاعات هویتی در انتظار بررسی منبع‌به‌منبع'};
-      if(typeof payload.identity==='string') honours.identity=payload.identity.slice(0,1800);\n      if(typeof payload.countingPolicy==='string') honours.countingPolicy=payload.countingPolicy.slice(0,1200);
+      if(typeof payload.identity==='string') honours.identity=payload.identity.slice(0,1800);
+      if(typeof payload.countingPolicy==='string') honours.countingPolicy=payload.countingPolicy.slice(0,1200);
       if(typeof payload.era==='string') honours.era=payload.era.slice(0,300);
       if(Array.isArray(payload.legends)) honours.legends=payload.legends.filter(x=>typeof x==='string').slice(0,30).join('، ');
       else if(typeof payload.legends==='string') honours.legends=payload.legends.slice(0,1200);
