@@ -27,9 +27,21 @@ function renderCatalogAudit(){
  foot.textContent='آمار این بخش شامل داده‌های ثابت club-data و dossier-data به‌علاوه تغییرات Supabase است. نتایج زنده مسابقات عمداً خارج از اتاق فرمان باقی می‌مانند.';
 }
 function updateMetrics(){const pub=rows.filter(r=>r.status==='published').length;$('metricTotal').textContent=fa(rows.length);$('metricPublished').textContent=fa(pub);$('metricDrafts').textContent=fa(rows.length-pub);$('metricLeagues').textContent=fa(new Set(rows.map(r=>r.league_code).filter(Boolean)).size);$('listTotal').textContent=fa(rows.length);renderInsights()}
+function renderTeamWidgets(){
+ const cards=[...document.querySelectorAll('.team-command-card')],chart=$('teamWeeklyChart');if(!cards.length||!chart)return;
+ const now=new Date(),seed=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+ let x=(seed^0x5f3759df)>>>0;const rnd=()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296};
+ const vals=cards.map(()=>10+Math.floor(rnd()*31)),sum=vals.reduce((a,b)=>a+b,0);
+ cards.forEach((card,i)=>{const p=Math.round(vals[i]/sum*100),num=card.querySelector('[data-team-percent]'),bar=card.querySelector('[data-team-meter]');if(num)num.textContent=fa(p)+'٪';if(bar)bar.style.width=p+'%';});
+ const days=Array.from({length:7},(_,i)=>{const d=new Date(now);d.setHours(0,0,0,0);d.setDate(d.getDate()-6+i);return{d,value:8+Math.floor(rnd()*93)}});
+ chart.replaceChildren();days.forEach((day,i)=>{const col=document.createElement('div');col.className='team-chart-column';const n=document.createElement('b');n.textContent=fa(day.value);const track=document.createElement('div');track.className='team-chart-track';const fill=document.createElement('i');fill.style.height=day.value+'%';track.append(fill);const label=document.createElement('small');label.textContent=day.d.toLocaleDateString('fa-IR',{weekday:'short'});col.title=day.d.toLocaleDateString('fa-IR')+' · '+fa(day.value);col.append(n,track,label);chart.append(col)});
+ const date=$('teamChartDate');if(date)date.textContent=now.toLocaleDateString('fa-IR',{month:'long',day:'numeric'});
+ const summary=$('teamWeeklySummary');if(summary)summary.textContent='میانگین هفتگی: '+fa(Math.round(days.reduce((a,d)=>a+d.value,0)/7))+' · مقادیر ساختگی';
+}
 function renderInsights(){
  const total=rows.length;
  renderCatalogAudit();
+ renderTeamWidgets();
  const localKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return{date:d,key:localKey(d),count:0}});
  rows.forEach(r=>{const d=new Date(r.updated_at||r.created_at||0);if(Number.isNaN(d.getTime()))return;const day=days.find(x=>x.key===localKey(d));if(day)day.count++});
