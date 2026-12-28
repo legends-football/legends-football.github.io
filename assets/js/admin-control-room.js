@@ -29,6 +29,7 @@ function renderCatalogAudit(){
 function updateMetrics(){const pub=rows.filter(r=>r.status==='published').length;$('metricTotal').textContent=fa(rows.length);$('metricPublished').textContent=fa(pub);$('metricDrafts').textContent=fa(rows.length-pub);$('metricLeagues').textContent=fa(new Set(rows.map(r=>r.league_code).filter(Boolean)).size);$('listTotal').textContent=fa(rows.length);renderInsights()}
 function renderInsights(){
  const total=rows.length;
+ renderCatalogAudit();
  const localKey=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
  const days=Array.from({length:7},(_,i)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-(6-i));return{date:d,key:localKey(d),count:0}});
  rows.forEach(r=>{const d=new Date(r.updated_at||r.created_at||0);if(Number.isNaN(d.getTime()))return;const day=days.find(x=>x.key===localKey(d));if(day)day.count++});
